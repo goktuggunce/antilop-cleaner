@@ -22,7 +22,7 @@ public partial class MainWindow : Window
         Model.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName != nameof(Model.Stage)) return;
-            var sheet = Model.Stage is Stage.Confirm or Stage.AskClose or Stage.ClearHistory;
+            var sheet = Model.Stage is Stage.Confirm or Stage.AskClose or Stage.ClearHistory or Stage.AskEmpty;
             Body.Effect = sheet ? new BlurEffect { Radius = 14, RenderingBias = RenderingBias.Performance } : null;
             Body.IsEnabled = !sheet;
             if (_closeWhenDone && !Model.IsBusy) Dispatcher.BeginInvoke(Close);
@@ -106,6 +106,8 @@ public partial class MainWindow : Window
     async void CloseApp_Click(object s, RoutedEventArgs e) => await Model.CloseAppAsync();
     void AskClear_Click(object s, RoutedEventArgs e) { Model.AskClearHistory(); Dispatcher.BeginInvoke(() => KeepHistoryButton.Focus()); }
     void ClearHistory_Click(object s, RoutedEventArgs e) => Model.ClearHistory();
+    async void AskEmpty_Click(object s, RoutedEventArgs e) { await Model.AskEmptyBinAsync(); if (Model.Stage == Stage.AskEmpty) _ = Dispatcher.BeginInvoke(() => KeepBinButton.Focus()); }
+    async void EmptyBin_Click(object s, RoutedEventArgs e) => await Model.EmptyBinAsync();
     void Close_Click(object s, RoutedEventArgs e) => Close();
     void Minimize_Click(object s, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     void Zoom_Click(object s, RoutedEventArgs e) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
