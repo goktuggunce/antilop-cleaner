@@ -60,5 +60,4 @@ Uygulama insanların dosyalarını siliyor. Bu kuralların çoğunu testler dene
 ## Sırada olabilecekler
 
 - Sürüm numarasını uygulamada göstermek ve yeni sürümü haber vermek
-- Sonuç ekranından Geri Dönüşüm Kutusu'nu boşaltmak
 - Dijital imza

@@ -45,7 +45,7 @@ public sealed class DriveChoice(DriveInfo drive) : Observable
     }
 }
 
-public enum Stage { Start, Scanning, Results, Confirm, AskClose, Cleaning, Done, SpaceStart, Measuring, Space, History, ClearHistory }
+public enum Stage { Start, Scanning, Results, Confirm, AskClose, Cleaning, Done, AskEmpty, SpaceStart, Measuring, Space, History, ClearHistory }
 
 public sealed class MainViewModel : Observable
 {
@@ -152,8 +152,8 @@ public sealed class MainViewModel : Observable
     public Visibility BusyVisible => Show(IsBusy);
     public Visibility ConfirmVisible => Show(Stage == Stage.Confirm);
     public Visibility AskCloseVisible => Show(Stage == Stage.AskClose);
-    public Visibility DoneVisible => Show(Stage == Stage.Done);
-    public Visibility RescanVisible => Show(Stage is Stage.Results or Stage.Confirm or Stage.AskClose or Stage.Done or Stage.Space);
+    public Visibility DoneVisible => Show(Stage is Stage.Done or Stage.AskEmpty);
+    public Visibility RescanVisible => Show(Stage is Stage.Results or Stage.Confirm or Stage.AskClose or Stage.Done or Stage.AskEmpty or Stage.Space);
     public Visibility SafeVisible => Show(Safe.Count > 0);
     public Visibility ReviewVisible => Show(Review.Count > 0);
     public Visibility AnyVisible => Show(Safe.Count + Review.Count > 0);
@@ -226,7 +226,49 @@ public sealed class MainViewModel : Observable
     }
 
     public void AskConfirm() { if (CanClean) Stage = Stage.Confirm; }
-    public void Back() { if (Stage is Stage.Confirm or Stage.AskClose) Stage = Stage.Results; else if (Stage == Stage.ClearHistory) Stage = Stage.History; }
+    public void Back() { if (Stage is Stage.Confirm or Stage.AskClose) Stage = Stage.Results; else if (Stage == Stage.ClearHistory) Stage = Stage.History; else if (Stage == Stage.AskEmpty) Stage = Stage.Done; }
+
+    // Sonuç ekranından bu diskin Geri Dönüşüm Kutusu'nu boşaltma. Kutu, temizlik listesindeki kuralla okunur ve silinir.
+    RuleScan? _bin; bool _readingBin;
+    public Visibility EmptyBinVisible => Show(_report?.Recycled > 0);
+    public string EmptyTitle => S($"{Drive} sürücüsünün Geri Dönüşüm Kutusu boşaltılsın mı?", $"Empty the Recycle Bin of drive {Drive}?");
+    public string EmptyText
+    {
+        get
+        {
+            long all = _bin?.Size ?? 0, older = all - Math.Min(all, _report?.Recycled ?? 0);
+            return S($"Kutudaki {Sizes.Items(_bin?.Items.Count ?? 0)} ({Sizes.Text(all)}) kalıcı olarak silinecek. Bu işlem geri alınamaz.", $"{Sizes.Items(_bin?.Items.Count ?? 0)} in the bin ({Sizes.Text(all)}) will be permanently deleted. This can't be undone.")
+                + (older > 0 ? "\n\n" + S($"Bunun {Sizes.Text(older)} kadarı bu temizlikten değil, daha önce sildiğin dosyalar.", $"{Sizes.Text(older)} of this is not from this cleanup. You deleted it earlier.") : "");
+        }
+    }
+    public Visibility AskEmptyVisible => Show(Stage == Stage.AskEmpty);
+    Task<RuleScan> ReadBinAsync() { var root = _drive.Root; return Task.Run(() => Scanner.Scan(_folders, DateTime.UtcNow, Scanner.RunningProcesses, default, [Rules.All.Single(r => r.Id == "bin")], root)[0]); }
+
+    internal void SetMovedForTest(long size) { if (_report is { } r) { r.Recycled = size; AllChanged(); } }
+
+    public async Task AskEmptyBinAsync()
+    {
+        if (Stage != Stage.Done || _readingBin || _report is not { Recycled: > 0 } report) return;
+        _readingBin = true;
+        try
+        {
+            var bin = await ReadBinAsync();
+            if (Stage != Stage.Done || _report != report) return; // bu arada başka ekrana geçildi
+            if (bin.Items.Count == 0) { report.Recycled = 0; AllChanged(); return; } // kutu elle boşaltılmış
+            _bin = bin; Stage = Stage.AskEmpty;
+        }
+        finally { _readingBin = false; }
+    }
+
+    public async Task EmptyBinAsync()
+    {
+        if (Stage != Stage.AskEmpty || _report is not { } first || _bin is not { } bin) return;
+        var start = _freeBefore;
+        await RunAsync([bin]); _freeBefore = start; // sonuç iki adımı birlikte anlatır
+        if (_report is not { } second) return;
+        second.Deleted += first.Deleted; second.Count += first.Count; var tried = new HashSet<string>(bin.Items.Select(i => i.Display)); second.Skipped.InsertRange(0, first.Skipped.Where(s => !tried.Contains(s.Path.Tr))); // kutuda yeniden denenenler eski sonucuyla kalmasın
+        second.Recycled = Math.Min(first.Recycled, (await ReadBinAsync()).Size); AllChanged();
+    }
 
     RowViewModel? _toClose;
     public string CloseTitle => S($"{_toClose?.AppName} kapatılsın mı?", $"Close {_toClose?.AppName}?");
@@ -258,9 +300,13 @@ public sealed class MainViewModel : Observable
     public async Task CleanAsync()
     {
         if (Stage != Stage.Confirm) return;
+        await RunAsync(Selected.Select(r => r.SelectedScan).ToList());
+    }
+
+    async Task RunAsync(List<RuleScan> chosen)
+    {
         var report = new CleanReport(); var letter = Drive;
         void Remember() => _historyFailed = report.Count > 0 && !_history.Add(new(DateTime.UtcNow, letter, report.Skipped.Count, report.Parts));
-        var chosen = Selected.Select(r => r.SelectedScan).ToList();
         using var cts = _cts = new CancellationTokenSource();
         Space.Clear(); // silmeden sonra eski ölçüm yanlış olur
         ReadDrive(); _freeBefore = _free; SetProgress(0, new("Siliniyor", "Deleting")); Stage = Stage.Cleaning;
