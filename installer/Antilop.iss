@@ -46,6 +46,7 @@ tr.ConfirmUninstall=Antilop Cleaner, kısayolları, ayarları ve temizlik geçmi
 en.ConfirmUninstall=Antilop Cleaner, its shortcuts, preferences and cleanup history will be permanently removed.%n%nUninstall the app?
 
 [Files]
+Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\dist\AntilopCleaner.exe"; DestDir: "{app}"; DestName: "{#AppExe}"; Flags: ignoreversion
 
 [Icons]

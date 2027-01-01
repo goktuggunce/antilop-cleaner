@@ -38,12 +38,12 @@ public partial class MainWindow
         ShowUpdateState();
         try
         {
-            _release = await Task.Run(() => ReleaseClient.Check(_lifetime.Token));
+            _release = await Task.Run(() => ReleaseClient.CheckAsync(_lifetime.Token));
             _updateStatus = "UpToDate";
             _dismissed = false;
         }
         catch (InvalidDataException) { _updateStatus = "NoPackage"; }
-        catch (Exception) { _updateStatus = File.Exists(ReleaseClient.Cli) ? "CheckFailed" : "MissingCli"; }
+        catch (Exception) { _updateStatus = "CheckFailed"; }
         finally { _checking = false; if (!_lifetime.IsCancellationRequested) ShowUpdateState(); }
     }
 
@@ -76,11 +76,11 @@ public partial class MainWindow
         var path = Path.Combine(Path.GetTempPath(), $"Antilop-Setup-{Guid.NewGuid():N}.exe");
         try
         {
-            using var verified = await Task.Run(() =>
+            using var verified = await Task.Run(async () =>
             {
-                ReleaseClient.Download(release, path, token);
+                var signature = await ReleaseClient.DownloadAsync(release, path, token);
                 token.ThrowIfCancellationRequested();
-                return ReleaseClient.Verify(release, path);
+                return ReleaseClient.Verify(release, path, signature);
             });
             token.ThrowIfCancellationRequested();
             using var installer = Process.Start(new ProcessStartInfo(path, Model.IsEnglish ? "/LANG=en" : "/LANG=tr")

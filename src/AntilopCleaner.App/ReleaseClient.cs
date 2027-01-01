@@ -1,5 +1,7 @@
+using System.Net.Http;
 using System.Diagnostics;
-using System.Runtime.InteropServices;
+using System.Runtime.Serialization;
+using System.Runtime.Serialization.Json;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text.RegularExpressions;
@@ -13,107 +15,130 @@ internal static class ReleaseClient
     const string Repo = "goktuggunce/antilop-cleaner";
     const string Signer = "FFAFE4605DB0B99A87DBEB40A7A3832277C23CE8528E67411573ABFE67098645";
     internal static readonly Version Current = typeof(ReleaseClient).Assembly.GetName().Version;
-    internal static readonly string Cli = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "GitHub CLI", "gh.exe");
-
-    // Only normalized numeric tags and fixed installer names are ever passed to gh.
-    internal static ReleaseUpdate? Parse(string response, Version current)
+    static readonly HttpClient Client = new(new HttpClientHandler
     {
-        using var reader = new StringReader(response);
-        var tag = reader.ReadLine() ?? "";
-        if (!Regex.IsMatch(tag, @"^v?[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}$") ||
-            !Version.TryParse(tag.TrimStart('v'), out var version)) throw new InvalidDataException();
-        if (version <= current) return null;
+        UseCookies = false, UseDefaultCredentials = false, AllowAutoRedirect = false
+    });
 
-        while (reader.ReadLine() is string line)
+    [DataContract]
+    sealed class Release
+    {
+        [DataMember(Name = "tag_name")] public string? Tag { get; set; }
+        [DataMember(Name = "draft")] public bool Draft { get; set; }
+        [DataMember(Name = "prerelease")] public bool Preview { get; set; }
+        [DataMember(Name = "assets")] public Asset[]? Assets { get; set; }
+    }
+
+    [DataContract]
+    sealed class Asset
+    {
+        [DataMember(Name = "name")] public string? Name { get; set; }
+        [DataMember(Name = "digest")] public string? Digest { get; set; }
+        [DataMember(Name = "size")] public long Size { get; set; }
+    }
+
+    internal static ReleaseUpdate? Parse(Stream json, Version current)
+    {
+        var serializer = new DataContractJsonSerializer(typeof(Release));
+        if (serializer.ReadObject(json) is not Release release) throw new InvalidDataException();
+        if (release.Draft || release.Preview) return null;
+        var tag = release.Tag ?? "";
+        if (!Regex.IsMatch(tag, @"\Av[0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5}\z") ||
+            !Version.TryParse(tag.Substring(1), out var version) || tag != $"v{version}")
+            throw new InvalidDataException();
+        if (version <= current) return null;
+        var name = $"Antilop-Cleaner-Setup-{tag}.exe";
+        var assets = release.Assets ?? throw new InvalidDataException();
+        var setup = assets.FirstOrDefault(a => a?.Name == name);
+        if (setup?.Digest == null || !Regex.IsMatch(setup.Digest, @"\Asha256:[0-9a-fA-F]{64}\z") ||
+            setup.Size <= 0 || setup.Size > 100 * 1024 * 1024 ||
+            !assets.Any(a => a?.Name == name + ".sig" && a.Size == 384))
+            throw new InvalidDataException();
+        return new ReleaseUpdate(tag, version, name, setup.Digest.Substring(7), setup.Size);
+    }
+
+    // Construct URLs locally and only accept HTTPS redirects to GitHub asset hosts.
+    static async Task FetchAsync(string url, Stream target, long limit, CancellationToken token)
+    {
+        var uri = new Uri(url);
+        for (int hop = 0; hop < 4; hop++)
         {
-            var fields = line.Split('\t');
-            if (fields.Length != 3 || !Regex.IsMatch(fields[1], "^sha256:[0-9a-fA-F]{64}$") ||
-                !long.TryParse(fields[2], out var size) || size <= 0 || size > 100 * 1024 * 1024) continue;
-            if (fields[0] == $"Antilop-Cleaner-Setup-v{version}.exe" ||
-                fields[0] == "Antilop.Cleaner.Setup.exe" || fields[0] == "Antilop-Cleaner-Setup.exe")
-                return new ReleaseUpdate(tag, version, fields[0], fields[1].Substring(7), size);
+            using var request = new HttpRequestMessage(HttpMethod.Get, uri);
+            request.Headers.UserAgent.ParseAdd($"AntilopCleaner/{Current.ToString(3)}");
+            using var response = await Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);
+            if ((int)response.StatusCode is 301 or 302 or 303 or 307 or 308)
+            {
+                uri = new Uri(uri, response.Headers.Location ?? throw new InvalidDataException());
+                if (uri.Scheme != "https" || !uri.IsDefaultPort || uri.UserInfo.Length != 0 ||
+                    uri.Host is not ("github.com" or "release-assets.githubusercontent.com" or "objects.githubusercontent.com"))
+                    throw new InvalidDataException();
+                continue;
+            }
+            response.EnsureSuccessStatusCode();
+            if (response.Content.Headers.ContentLength > limit) throw new InvalidDataException();
+            using var cancel = token.Register(response.Dispose);
+            using var input = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
+            var buffer = new byte[65536];
+            int count;
+            while ((count = await input.ReadAsync(buffer, 0, buffer.Length, token).ConfigureAwait(false)) > 0)
+            {
+                limit -= count;
+                if (limit < 0) throw new InvalidDataException();
+                await target.WriteAsync(buffer, 0, count, token).ConfigureAwait(false);
+            }
+            return;
         }
         throw new InvalidDataException();
     }
 
-    static string Run(string args, string directory, int timeout, CancellationToken token)
+    internal static async Task<ReleaseUpdate?> CheckAsync(CancellationToken token, Version? current = null)
     {
-        token.ThrowIfCancellationRequested();
-        var info = new ProcessStartInfo(Cli, args)
-        {
-            WorkingDirectory = directory, CreateNoWindow = true, UseShellExecute = false,
-            RedirectStandardOutput = true, RedirectStandardError = true
-        };
-        info.EnvironmentVariables["GH_PROMPT_DISABLED"] = "1";
-        info.EnvironmentVariables["GH_NO_UPDATE_NOTIFIER"] = "1";
-        using var p = Process.Start(info) ?? throw new IOException();
-        using var stop = token.Register(() => { try { if (!p.HasExited) p.Kill(); } catch (InvalidOperationException) { } });
-        var output = p.StandardOutput.ReadToEndAsync();
-        p.BeginErrorReadLine();
-        if (!p.WaitForExit(timeout)) { p.Kill(); throw new TimeoutException(); }
-        token.ThrowIfCancellationRequested();
-        if (p.ExitCode != 0) throw new IOException();
-        return output.GetAwaiter().GetResult();
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+        timeout.CancelAfter(TimeSpan.FromSeconds(15));
+        using var json = new MemoryStream();
+        await FetchAsync($"https://api.github.com/repos/{Repo}/releases/latest", json, 2 * 1024 * 1024, timeout.Token).ConfigureAwait(false);
+        json.Position = 0;
+        return Parse(json, current ?? Current);
     }
 
-    internal static ReleaseUpdate? Check(CancellationToken token, Version? current = null) =>
-        Parse(Run($"api --hostname github.com repos/{Repo}/releases/latest --jq \".tag_name, (.assets[] | [.name,.digest,.size] | @tsv)\"",
-            AppDomain.CurrentDomain.BaseDirectory, 15000, token), current ?? Current);
-
-    internal static void Download(ReleaseUpdate update, string path, CancellationToken token)
+    internal static async Task<byte[]> DownloadAsync(ReleaseUpdate update, string path, CancellationToken token)
     {
-        Run($"release download {update.Tag} --repo github.com/{Repo} --pattern {update.Asset} --output {Path.GetFileName(path)}",
-            Path.GetDirectoryName(path)!, 120000, token);
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+        timeout.CancelAfter(TimeSpan.FromMinutes(2));
+        var url = $"https://github.com/{Repo}/releases/download/{update.Tag}/{update.Asset}";
+        using var signature = new MemoryStream();
+        await FetchAsync(url + ".sig", signature, 384, timeout.Token).ConfigureAwait(false);
+        if (signature.Length != 384) throw new InvalidDataException();
+        using var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 65536, true);
+        await FetchAsync(url, file, update.Bytes, timeout.Token).ConfigureAwait(false);
+        return signature.ToArray();
     }
 
     static string Hex(byte[] bytes) => BitConverter.ToString(bytes).Replace("-", "");
 
-    // Keep this read lock until the Windows loader has opened the verified image.
-    internal static FileStream Verify(ReleaseUpdate update, string path)
+    // Pin the embedded certificate and verify every byte of the signed EXE independently
+    // of the machine's trust store. Hold the file open until the installer starts.
+    internal static FileStream Verify(ReleaseUpdate update, string path, byte[] signature)
     {
         var stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read);
         try
         {
             using var sha = SHA256.Create();
-            if (stream.Length != update.Bytes ||
-                !Hex(sha.ComputeHash(stream)).Equals(update.Digest, StringComparison.OrdinalIgnoreCase) ||
-                !TrustedSignature(path)) throw new InvalidDataException();
-            using var cert = X509Certificate.CreateFromSignedFile(path);
+            if (stream.Length != update.Bytes) throw new InvalidDataException();
+            var digest = sha.ComputeHash(stream);
+            if (!Hex(digest).Equals(update.Digest, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException();
+            using var embedded = X509Certificate.CreateFromSignedFile(path);
+            using var cert = new X509Certificate2(embedded);
+            if (Hex(sha.ComputeHash(cert.RawData)) != Signer) throw new InvalidDataException();
+            using var key = cert.GetRSAPublicKey();
+            if (key == null || !key.VerifyHash(digest, signature, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1))
+                throw new InvalidDataException();
             var info = FileVersionInfo.GetVersionInfo(path);
-            if (Hex(sha.ComputeHash(cert.GetRawCertData())) != Signer ||
-                info.ProductName?.Trim() != "Antilop Cleaner" ||
+            if (info.ProductName?.Trim() != "Antilop Cleaner" ||
                 info.ProductVersion?.Trim() != update.Version.ToString()) throw new InvalidDataException();
             return stream;
         }
+        catch (CryptographicException ex) { stream.Dispose(); throw new InvalidDataException("Invalid signature", ex); }
         catch { stream.Dispose(); throw; }
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    struct TrustFile { public uint Size; public IntPtr Path, Handle, Subject; }
-    [StructLayout(LayoutKind.Sequential)]
-    struct TrustData
-    {
-        public uint Size;
-        public IntPtr Policy, Client;
-        public uint UI, Revocation, Choice;
-        public IntPtr File;
-        public uint StateAction;
-        public IntPtr State, Url;
-        public uint Flags, Context;
-        public IntPtr Settings;
-    }
-    [DllImport("wintrust.dll", ExactSpelling = true)]
-    static extern int WinVerifyTrust(IntPtr window, ref Guid action, ref TrustData data);
-
-    static unsafe bool TrustedSignature(string path)
-    {
-        var action = new Guid("00AAC56B-CD44-11d0-8CC2-00C04FC295EE");
-        fixed (char* name = path)
-        {
-            var file = new TrustFile { Size = (uint)sizeof(TrustFile), Path = (IntPtr)name };
-            // No UI, file subject, local certificate cache only.
-            var data = new TrustData { Size = (uint)sizeof(TrustData), UI = 2, Choice = 1, File = (IntPtr)(&file), Flags = 0x1000 };
-            return WinVerifyTrust(new IntPtr(-1), ref action, ref data) == 0;
-        }
     }
 }

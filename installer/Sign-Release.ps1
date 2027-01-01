@@ -28,4 +28,14 @@ try {
     Confirm-ReleaseFile 'dist/Antilop Cleaner Setup.exe'
     $version = (Get-Item 'dist/Antilop Cleaner Setup.exe').VersionInfo.ProductVersion.Trim()
     Copy-Item -LiteralPath 'dist/Antilop Cleaner Setup.exe' -Destination "dist/Antilop-Cleaner-Setup-v$version.exe"
+    $file = (Resolve-Path "dist/Antilop-Cleaner-Setup-v$version.exe").Path
+    $key = [System.Security.Cryptography.X509Certificates.RSACertificateExtensions]::GetRSAPrivateKey($cert)
+    try {
+        $algorithm = [System.Security.Cryptography.HashAlgorithmName]::SHA256
+        $padding = [System.Security.Cryptography.RSASignaturePadding]::Pkcs1
+        $bytes = [IO.File]::ReadAllBytes($file)
+        $signature = $key.SignData($bytes, $algorithm, $padding)
+        if ($signature.Length -ne 384 -or !$key.VerifyData($bytes, $signature, $algorithm, $padding)) { throw 'Invalid detached signature' }
+        [IO.File]::WriteAllBytes("$file.sig", $signature)
+    } finally { $key.Dispose() }
 } finally { Pop-Location }

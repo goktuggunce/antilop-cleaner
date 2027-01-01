@@ -12,17 +12,24 @@ Kurulum sihirbazı uygulamayı yalnızca geçerli kullanıcı için kurar. Son a
 
 ## Güncellemeler
 
-Açılışta GitHub CLI üzerinden bu deponun son kararlı sürümü arka planda denetlenir. Özel depoya erişmek için Windows x64 GitHub CLI kurulumu (`C:\Program Files\GitHub CLI\gh.exe`) ve depoyu okuyabilen bir `gh auth login` oturumu gerekir. Antilop Cleaner erişim anahtarı saklamaz. Ağ sorunu olursa temizlik araçları çalışmaya devam eder. Ayarlar bölümünden denetlemeyi tekrarlayabilirsin.
+v1.9.2 ve sonraki sürümler açılışta GitHub üzerinden son kararlı sürümü denetler. GitHub hesabı, GitHub CLI veya erişim anahtarı gerekmez. Ağ sorunu olursa temizlik araçları çalışmaya devam eder. Ayarlar bölümünden denetlemeyi tekrarlayabilirsin.
 
-**Güncelle** paketi indirir. Boyut, GitHub SHA-256 özeti, Windows imzası, Antilop Games sertifikası, ürün ve sürüm doğrulanınca uygulama kapanır ve kurulum sihirbazı açılır. **Daha sonra** bildirimi bu oturum için gizler.
+**İlk geçiş** için v1.9.0 veya v1.9.1 kullanıyorsan [son sürümün](https://github.com/goktuggunce/antilop-cleaner/releases/latest) kurulum dosyasını indirip mevcut kurulumun üzerine çalıştırabilirsin. v1.9.1’in uygulama içi güncelleyicisi GitHub CLI oturumu ve Windows’un güvendiği Antilop Games sertifikasını gerektirir. Elle kurulumda yalnızca `.exe` dosyası gerekir.
+
+**Güncelle** düğmesi kurulum paketini ve imza dosyasını indirir. Uygulama boyutu, SHA-256 özetini, imzalama sertifikasının parmak izini, paket imzasını, ürün adını ve sürümünü doğrular. Ardından uygulama kapanır ve kurulum sihirbazı açılır. **Daha sonra** bildirimi bu oturum için gizler.
 
 ### Sürüm yayımlama
 
-1. Projedeki üç parçalı sürüm numarasını artır. Örneğin `1.9.2`.
-2. Aşağıdaki imzalama betiğiyle paketi oluştur. Betik sürüm numaralı bir kopya da üretir.
-3. Aynı sürümün etiketini kullanarak (örneğin `v1.9.2`) kararlı bir GitHub Release yayımla ve `Antilop-Cleaner-Setup-v1.9.2.exe` dosyasını ekle. Yalnızca kaynak kod arşivi yeterli değildir.
+1. Projedeki üç parçalı sürüm numarasını artır. Örneğin `1.9.3`.
+2. Aşağıdaki imzalama betiğiyle paketi oluştur.
+3. Aynı etikete sahip kararlı bir GitHub Release yayımla. Örneğin `v1.9.3` için `dist/Antilop-Cleaner-Setup-v1.9.3.exe` ve `dist/Antilop-Cleaner-Setup-v1.9.3.exe.sig` dosyalarını birlikte yükle. İmza eksikse uygulama güncellemeyi kurmaz.
 
 Güncelleyici mevcut Antilop Games sertifikasına bağlıdır. Sertifika değişecekse yeni sertifikayı tanıyan geçiş sürümünü eski sertifika ile imzalayarak önceden yayımla.
+
+## Lisans
+
+[MIT](LICENSE) © 2027 Antilop Games
+
 
 ## Derleme
 
