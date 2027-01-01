@@ -8,7 +8,21 @@ Windows için küçük bir temizlik uygulaması. Oyun oynayan ve yazılım geli�
 - **Yer kaplayanlar:** Klasörleri büyükten küçüğe sıralar, içine girilir. Buradan hiçbir şey silinmez.
 - **Geçmiş:** Ne zaman, neyin silindiğini gösterir.
 
-Kurulum sihirbazı uygulamayı yalnızca geçerli kullanıcı için kurar. Son adımda masaüstü kısayolu oluşturmayı ve uygulamayı açmayı seçebilirsin. Sol alttaki Ayarlar bölümünden dili ve temayı değiştirebilir, onay vererek uygulamayı kaldırabilirsin. Kaldırma işlemi yerel ayarları ve temizlik geçmişini de siler. Taşınabilir EXE ayrıca çalıştırılabilir. Windows 10 ve 11'de hazır gelen .NET Framework 4.8'i kullanır. Yönetici izni istemez, internete bağlanmaz.
+Kurulum sihirbazı uygulamayı yalnızca geçerli kullanıcı için kurar. Son adımda masaüstü kısayolu oluşturmayı ve uygulamayı açmayı seçebilirsin. Sol alttaki Ayarlar bölümünden dili ve temayı değiştirebilir, onay vererek uygulamayı kaldırabilirsin. Kaldırma işlemi yerel ayarları ve temizlik geçmişini de siler. Taşınabilir EXE ayrıca çalıştırılabilir. Windows 10 ve 11'de hazır gelen .NET Framework 4.8'i kullanır. Yönetici izni istemez. Sürüm denetimi ve güncelleme için GitHub’a bağlanır.
+
+## Güncellemeler
+
+Açılışta GitHub CLI üzerinden bu deponun son kararlı sürümü arka planda denetlenir. Özel depoya erişmek için Windows x64 GitHub CLI kurulumu (`C:\Program Files\GitHub CLI\gh.exe`) ve depoyu okuyabilen bir `gh auth login` oturumu gerekir. Antilop Cleaner erişim anahtarı saklamaz. Ağ sorunu olursa temizlik araçları çalışmaya devam eder. Ayarlar bölümünden denetlemeyi tekrarlayabilirsin.
+
+**Güncelle** paketi indirir. Boyut, GitHub SHA-256 özeti, Windows imzası, Antilop Games sertifikası, ürün ve sürüm doğrulanınca uygulama kapanır ve kurulum sihirbazı açılır. **Daha sonra** bildirimi bu oturum için gizler.
+
+### Sürüm yayımlama
+
+1. Projedeki üç parçalı sürüm numarasını artır. Örneğin `1.9.2`.
+2. Aşağıdaki imzalama betiğiyle paketi oluştur. Betik sürüm numaralı bir kopya da üretir.
+3. Aynı sürümün etiketini kullanarak (örneğin `v1.9.2`) kararlı bir GitHub Release yayımla ve `Antilop-Cleaner-Setup-v1.9.2.exe` dosyasını ekle. Yalnızca kaynak kod arşivi yeterli değildir.
+
+Güncelleyici mevcut Antilop Games sertifikasına bağlıdır. Sertifika değişecekse yeni sertifikayı tanıyan geçiş sürümünü eski sertifika ile imzalayarak önceden yayımla.
 
 ## Derleme
 
@@ -65,13 +79,12 @@ Uygulama insanların dosyalarını siliyor. Bu kuralların çoğunu testler dene
 
 ## Bilinen sınırlar
 
-- v1.9.0 kurulum paketi Antilop Games adına oluşturulan kişisel sertifikayla imzalandı. Diğer bilgisayarlarda Windows güvenlik uyarısı çıkabilir.
+- Kişisel imzalı kurulum paketi Antilop Games adına oluşturulan kişisel sertifikayla imzalandı. Diğer bilgisayarlarda Windows güvenlik uyarısı çıkabilir.
 - Windows 10'da ve sabit diskten (HDD) açılan bir sistemde denenmedi.
 - "Yer kaplayanlar" yönetici izni isteyen klasörleri ölçemez, bunları ayrıca gösterir. Windows klasöründe bazı dosyalar iki kez sayılır.
 
 ## Sırada olabilecekler
 
-- Yeni sürüm çıktığında haber vermek
 - Genel güven zincirine sahip bir kod imzalama sertifikasına geçmek
 
 ## Kişisel imzalı sürüm

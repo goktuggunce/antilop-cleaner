@@ -26,4 +26,6 @@ try {
     & $Compiler /DSignRelease $command installer/Antilop.iss
     if ($LASTEXITCODE) { throw 'Installer signing failed' }
     Confirm-ReleaseFile 'dist/Antilop Cleaner Setup.exe'
+    $version = (Get-Item 'dist/Antilop Cleaner Setup.exe').VersionInfo.ProductVersion.Trim()
+    Copy-Item -LiteralPath 'dist/Antilop Cleaner Setup.exe' -Destination "dist/Antilop-Cleaner-Setup-v$version.exe"
 } finally { Pop-Location }

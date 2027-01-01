@@ -33,6 +33,7 @@ public partial class MainWindow : Window
             Body.IsEnabled = !sheet;
             if (_closeWhenDone && !Model.IsBusy) Dispatcher.BeginInvoke(Close);
         };
+        InitializeUpdates(folders == null);
         Model.Space.PropertyChanged += (_, _) =>
         {
             if (ReferenceEquals(_shownFolder, Model.Space.Current)) return; // dil değişince kaydırma bozulmasın
