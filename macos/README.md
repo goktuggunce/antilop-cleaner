@@ -112,24 +112,27 @@ open "$app"
 
 ## GitHub releases and updates
 
-Install the first Ed25519-enabled build manually. Download both Mac assets
+Install macOS v1.9.3 manually once if you are upgrading from v1.9.2. Download both Mac assets
 from the same release, verify the signature, then drag AntilopCleaner.app
 into Applications. Run the installed copy from a writable location. Earlier
 Developer ID-only preview builds cannot bootstrap this signing key.
 The app uses an ad hoc code signature. Apple has not notarized this build,
 so macOS may require explicit approval on first launch.
 
-The updater anonymously checks the latest stable release on launch. Settings
+On launch the updater checks the 100 most recent GitHub releases anonymously.
+It selects the highest newer stable Mac version from standalone `macos-vX.Y.Z`
+and joint `vX.Y.Z` releases, skipping Windows-only releases. Settings
 provides a persistent opt-out and a manual check. Later hides the notification
 for the session. Downloads start only after Update. Offline cleanup still works.
 
-For tag `vX.Y.Z`, attach the following files without renaming them.
+For Mac-only builds use a stable `macos-vX.Y.Z` tag and publish with
+`--latest=false`. Verify that `releases/latest` still points to a release
+containing the matching Windows installer and signature. Attach both files:
 
 - `Antilop-Cleaner-macOS-vX.Y.Z.dmg`
 - `Antilop-Cleaner-macOS-vX.Y.Z.dmg.sig` (64 raw Ed25519 signature bytes over the complete final DMG)
 
-Keep the Windows installer and its separate signature in the same stable
-release. The Mac client requires the GitHub SHA-256 asset digest, exact byte
+The Mac client requires the GitHub SHA-256 asset digest, exact byte
 count and a valid signature under the public key pinned in
 `App/ReleaseClient.swift` before mounting the image. It checks the staged app's
 code signature, bundle identity, platform and exact newer version, swaps it
@@ -142,7 +145,7 @@ Use a trusted copy of the public key below. With OpenSSL 3, run these
 commands in the download directory, adjusting the version to match the tag.
 
 ```sh
-image=Antilop-Cleaner-macOS-v1.9.2.dmg
+image=Antilop-Cleaner-macOS-v1.9.3.dmg
 key=$(mktemp)
 printf '%s' 'MCowBQYDK2VwAyEAihdFEBw2XNw7LTnU8ljmM2W+vDWIpaJzJFV2OmjCPrU=' | openssl base64 -d -A > "$key"
 openssl pkeyutl -verify -pubin -keyform DER -inkey "$key" -rawin -in "$image" -sigfile "$image.sig"
@@ -158,7 +161,7 @@ installations from accepting future updates. The separate signing utility
 is excluded from the app. Its initialize command is for initial setup only.
 The packaging script never creates or rotates keys and fails on a mismatch.
 
-Set MARKETING_VERSION to the numeric version shared with Windows and
+Set MARKETING_VERSION to the three-part Mac version and
 increment CURRENT_PROJECT_VERSION for a new build. From `macos/` run:
 
 ```sh
@@ -170,5 +173,5 @@ xcodebuild -project AntilopCleaner.xcodeproj -scheme AntilopCleaner \
 The script builds both architectures, checks the app, creates and verifies a
 fresh DMG, signs it and prints checksums with the asset paths. Use both files
 from the same `build/package.*/assets/` directory. Any change to the image
-requires signing it again. Check both platform assets before publishing a
+requires signing it again. Check both Mac assets before publishing a
 stable release. Test an upgrade and relaunch on each supported architecture.

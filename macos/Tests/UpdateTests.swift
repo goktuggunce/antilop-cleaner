@@ -7,7 +7,8 @@ final class UpdateTests: XCTestCase {
     private func metadata(_ tag: String = "v1.10.0", asset: String? = nil,
                           preview: Bool = false, draft: Bool = false, size: Int = 7, digest: String? = nil,
                           signatureSizes: [Int] = [64]) throws -> Data {
-        let name = asset ?? "Antilop-Cleaner-macOS-\(tag).dmg"
+        let versionTag = tag.hasPrefix("macos-") ? String(tag.dropFirst(6)) : tag
+        let name = asset ?? "Antilop-Cleaner-macOS-\(versionTag).dmg"
         let hash = digest ?? "sha256:" + SHA256.hash(data: content).map { String(format: "%02x", $0) }.joined()
         var assets: [[String: Any]] = [["name": name, "size": size, "digest": hash]]
         for length in signatureSizes { assets.append(["name": name + ".sig", "size": length]) }
@@ -53,6 +54,33 @@ final class UpdateTests: XCTestCase {
                          metadata(asset: "Antilop-Cleaner-Setup-v1.10.0.exe"), metadata(asset: "wrong.dmg")] {
             XCTAssertThrowsError(try MacRelease.parse(data, current: "1.9.2"))
         }
+    }
+
+    private func feed(_ items: [Data]) throws -> Data {
+        try JSONSerialization.data(withJSONObject: items.map { try JSONSerialization.jsonObject(with: $0) })
+    }
+
+    func testIndependentMacFeed() throws {
+        let list = try feed([
+            metadata("v2.0.0", asset: "Antilop-Cleaner-Setup-v2.0.0.exe"),
+            metadata("macos-v2.1.0", preview: true), metadata("macos-v2.2.0", draft: true),
+            metadata("macos-v1.10.0"), metadata("macos-v1.9.4"), metadata("v1.9.2"),
+            metadata("macos-v2.0.0/invalid")
+        ])
+        let update = try XCTUnwrap(MacRelease.newest(list, current: "1.9.3"))
+        XCTAssertEqual(update.version, "1.10.0")
+        XCTAssertEqual(update.url.path, "/goktuggunce/antilop-cleaner/releases/download/macos-v1.10.0/Antilop-Cleaner-macOS-v1.10.0.dmg")
+        XCTAssertEqual(update.signatureURL.path, update.url.path + ".sig")
+        XCTAssertNil(try MacRelease.newest(list, current: "1.10.0"))
+    }
+
+    func testMacFeedSupportsJointReleasesAndRequiresMatchingSignature() throws {
+        let joint = try feed([metadata("v1.9.5"), metadata("macos-v1.9.4")])
+        XCTAssertEqual(try MacRelease.newest(joint, current: "1.9.3")?.tag, "v1.9.5")
+        let broken = try feed([metadata("macos-v1.9.6", signatureSizes: []), metadata("v1.9.5")])
+        XCTAssertThrowsError(try MacRelease.newest(broken, current: "1.9.3"))
+        let windows = try feed([metadata("v2.0.0", asset: "Antilop-Cleaner-Setup-v2.0.0.exe")])
+        XCTAssertNil(try MacRelease.newest(windows, current: "1.9.3"))
     }
 
     func testRedirectPolicy() throws {

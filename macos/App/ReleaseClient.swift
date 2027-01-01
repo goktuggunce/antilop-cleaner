@@ -7,13 +7,14 @@ struct MacRelease: Equatable, Sendable {
     // Pinned across releases. Never accept a replacement key from release metadata.
     static let signingKeyBase64 = "ihdFEBw2XNw7LTnU8ljmM2W+vDWIpaJzJFV2OmjCPrU="
     static let repository = "goktuggunce/antilop-cleaner"
-    static let latest = URL(string: "https://api.github.com/repos/\(repository)/releases/latest")!
+    static let feed = URL(string: "https://api.github.com/repos/\(repository)/releases?per_page=100")!
     static let current = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+    let tag: String
     let version: String
     let bytes: Int
     let digest: String
     var filename: String { "Antilop-Cleaner-macOS-v\(version).dmg" }
-    var url: URL { URL(string: "https://github.com/\(Self.repository)/releases/download/v\(version)/\(filename)")! }
+    var url: URL { URL(string: "https://github.com/\(Self.repository)/releases/download/\(tag)/\(filename)")! }
 
     var signatureURL: URL { url.appendingPathExtension("sig") }
 
@@ -24,6 +25,8 @@ struct MacRelease: Equatable, Sendable {
             let digest: String?
         }
         let tag_name: String
+        var macOnly: Bool { tag_name.hasPrefix("macos-v") }
+        var version: String { String(tag_name.dropFirst(macOnly ? "macos-v".count : 1)) }
         let draft: Bool
         let prerelease: Bool
         let assets: [Asset]
@@ -40,11 +43,34 @@ struct MacRelease: Equatable, Sendable {
         }
     }
 
+    // Windows still uses releases/latest. Select a Mac asset by version, independent
+    // of release order and the repository-wide Latest flag.
+    static func newest(_ data: Data, current: String) throws -> MacRelease? {
+        let releases = try JSONDecoder().decode([Metadata].self, from: data)
+        var highest = try components(current)
+        var selected: Metadata?
+        for release in releases where !release.draft && !release.prerelease {
+            guard release.macOnly || release.tag_name.hasPrefix("v") else { continue }
+            let version = release.version
+            guard let parts = try? components(version), highest.lexicographicallyPrecedes(parts) else { continue }
+            guard release.macOnly || release.assets.contains(where: { $0.name == "Antilop-Cleaner-macOS-v\(version).dmg" }) else {
+                continue
+            }
+            highest = parts
+            selected = release
+        }
+        guard let selected else { return nil }
+        return try parse(selected, current: current)
+    }
+
     static func parse(_ data: Data, current: String) throws -> MacRelease? {
-        let release = try JSONDecoder().decode(Metadata.self, from: data)
+        try parse(JSONDecoder().decode(Metadata.self, from: data), current: current)
+    }
+
+    private static func parse(_ release: Metadata, current: String) throws -> MacRelease? {
         guard !release.draft, !release.prerelease else { return nil }
-        guard release.tag_name.first == "v" else { throw UpdateError.invalid }
-        let version = String(release.tag_name.dropFirst())
+        guard release.macOnly || release.tag_name.hasPrefix("v") else { throw UpdateError.invalid }
+        let version = release.version
         guard try components(current).lexicographicallyPrecedes(components(version)) else { return nil }
         let matches = release.assets.filter { $0.name == "Antilop-Cleaner-macOS-v\(version).dmg" }
         guard !matches.isEmpty else { throw UpdateError.unavailable }
@@ -53,7 +79,7 @@ struct MacRelease: Equatable, Sendable {
               digest.dropFirst(7).allSatisfy(\.isHexDigit) else { throw UpdateError.invalid }
         let signatures = release.assets.filter { $0.name == asset.name + ".sig" }
         guard signatures.count == 1, signatures.first?.size == 64 else { throw UpdateError.invalid }
-        return MacRelease(version: version, bytes: asset.size, digest: String(digest.dropFirst(7)).lowercased())
+        return MacRelease(tag: release.tag_name, version: version, bytes: asset.size, digest: String(digest.dropFirst(7)).lowercased())
     }
 
     func validate(_ data: Data, signature: Data) throws {
@@ -79,7 +105,7 @@ final class ReleaseClient: NSObject, URLSessionTaskDelegate {
 
     func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                     newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
-        guard let url = request.url, Self.allowed(url), task.originalRequest?.url != MacRelease.latest else {
+        guard let url = request.url, Self.allowed(url), task.originalRequest?.url != MacRelease.feed else {
             completionHandler(nil)
             return
         }
@@ -92,7 +118,7 @@ final class ReleaseClient: NSObject, URLSessionTaskDelegate {
         config.urlCredentialStorage = nil
         config.urlCache = nil
         config.timeoutIntervalForRequest = 15
-        config.timeoutIntervalForResource = url == MacRelease.latest ? 20 : 180
+        config.timeoutIntervalForResource = url == MacRelease.feed ? 20 : 180
         let session = URLSession(configuration: config, delegate: ReleaseClient(), delegateQueue: nil)
         defer { session.invalidateAndCancel() }
         var request = URLRequest(url: url)
@@ -109,7 +135,7 @@ final class ReleaseClient: NSObject, URLSessionTaskDelegate {
     }
 
     static func check() async throws -> MacRelease? {
-        let data = try await fetch(MacRelease.latest, limit: 2 * 1024 * 1024)
-        return try MacRelease.parse(data, current: MacRelease.current)
+        let data = try await fetch(MacRelease.feed, limit: 8 * 1024 * 1024)
+        return try MacRelease.newest(data, current: MacRelease.current)
     }
 }

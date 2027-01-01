@@ -1,6 +1,6 @@
 # Antilop Cleaner
 
-**Download v1.9.2** · [Windows x64 (.exe)](https://github.com/goktuggunce/antilop-cleaner/releases/download/v1.9.2/Antilop-Cleaner-Setup-v1.9.2.exe) · [macOS Apple silicon & Intel (.dmg)](https://github.com/goktuggunce/antilop-cleaner/releases/download/v1.9.2/Antilop-Cleaner-macOS-v1.9.2.dmg) · [Latest release](https://github.com/goktuggunce/antilop-cleaner/releases/latest)
+**Download** · [Windows x64 v1.9.2 (.exe)](https://github.com/goktuggunce/antilop-cleaner/releases/download/v1.9.2/Antilop-Cleaner-Setup-v1.9.2.exe) · [macOS v1.9.3 for Apple silicon & Intel (.dmg)](https://github.com/goktuggunce/antilop-cleaner/releases/download/macos-v1.9.3/Antilop-Cleaner-macOS-v1.9.3.dmg) · [All releases](https://github.com/goktuggunce/antilop-cleaner/releases)
 
 Antilop Cleaner is a lightweight disk cleaner for Windows and macOS. It finds temporary files, old installers, and caches that take up disk space. You choose what to delete. The interface is available in English and Turkish.
 
@@ -20,13 +20,13 @@ Open **Settings** in the lower-left corner to change the language or theme. You 
 
 ### macOS 13 or later (Apple silicon and Intel)
 
-Download the DMG and its [Ed25519 signature](https://github.com/goktuggunce/antilop-cleaner/releases/download/v1.9.2/Antilop-Cleaner-macOS-v1.9.2.dmg.sig). [Verify the download](macos/README.md#verify-a-download), open the DMG and drag **AntilopCleaner.app** into **Applications**. Eject the disk image and launch the installed copy. Apple has not notarized this build, so macOS may ask for approval on first launch.
+Download the DMG and its [Ed25519 signature](https://github.com/goktuggunce/antilop-cleaner/releases/download/macos-v1.9.3/Antilop-Cleaner-macOS-v1.9.3.dmg.sig). [Verify the download](macos/README.md#verify-a-download), open the DMG and drag **AntilopCleaner.app** into **Applications**. Eject the disk image and launch the installed copy. Apple has not notarized this build, so macOS may ask for approval on first launch.
 
-If v1.9.2 shows a generic icon in Finder or Spotlight, quit the app and replace it with the download above. The icon fix is in build 2 of the same version, so the updater skips it.
+**Upgrading from macOS v1.9.2?** Quit the app and replace it with v1.9.3 manually once. This restores the Antilop icon in Finder and Spotlight. Starting with v1.9.3, the app checks for Mac releases independently of Windows.
 
 ## Updates
 
-Starting with v1.9.2, Antilop Cleaner checks GitHub for the latest stable release at startup. You can also select **Settings → Check for updates**. No GitHub account, GitHub CLI installation, or access token is required. Cleanup still works offline.
+Antilop Cleaner checks GitHub for stable updates at startup. You can also select **Settings → Check for updates**. No GitHub account, GitHub CLI installation, or access token is required. Cleanup still works offline.
 
 - **Windows** downloads the installer and its signature file. The app verifies the file size, SHA-256 digest, signing certificate fingerprint, package signature, product name, and version. Once verification succeeds, the app closes and the setup wizard opens.
 - **macOS** verifies the DMG against its Ed25519 signature and SHA-256 digest after you click **Update**. It checks the app identity and version before replacing the installed copy and relaunching.
@@ -98,9 +98,13 @@ Preserve these rules when changing the app. The test suite covers most of them.
 
 ## Publishing a release
 
-1. Set the same three-part version in both app projects, for example `1.9.3`.
+For a [Mac-only release](macos/README.md#github-releases-and-updates), use `macos-vX.Y.Z` and leave GitHub’s **Latest** flag on the Windows-compatible release.
+
+For a joint release:
+
+1. Set the same three-part version in both app projects.
 2. Build and sign the Windows installer using the script below. [Build and sign the macOS package](macos/README.md#build-a-signed-release-on-the-signing-mac).
-3. Create a draft GitHub release with the matching tag, such as `v1.9.3`. Attach `Antilop-Cleaner-Setup-v1.9.3.exe`, `Antilop-Cleaner-macOS-v1.9.3.dmg` and the corresponding `.exe.sig` and `.dmg.sig` files.
+3. Create a draft GitHub release with the matching tag, such as `v1.9.4`. Attach `Antilop-Cleaner-Setup-v1.9.4.exe`, `Antilop-Cleaner-macOS-v1.9.4.dmg` and the corresponding `.exe.sig` and `.dmg.sig` files.
 4. Verify all four assets, publish the stable release and update the versioned download links above.
 
 ### Sign with the Antilop Games certificate
