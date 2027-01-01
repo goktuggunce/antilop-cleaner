@@ -1,0 +1,467 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 46;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		16045F746C5485A5D251F853 /* Updates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74E374D3AD1C7263CF3BDB43 /* Updates.swift */; };
+		162FC804A8C1C0A33C8D0FBD /* ExtraFolders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14C2E7E5C56A92779F2A04EF /* ExtraFolders.swift */; };
+		1AC2584C3452FC577CF95EDE /* ReleaseClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83062DE25EB154D5F30355A1 /* ReleaseClient.swift */; };
+		2115506B9252C5B9D1126CB5 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C37A27A712D7A547297650E0 /* Cocoa.framework */; };
+		463694A1F433272A7E1461F5 /* Cleanup.swift in Sources */ = {isa = PBXBuildFile; fileRef = E88B13E6DA78FBD022848DBC /* Cleanup.swift */; };
+		499BA527240A96294C35E2D4 /* UpdateInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64E452719CB41BC4526AD9AF /* UpdateInstaller.swift */; };
+		57FFA9920B62857F9D8DC766 /* Cleanup.swift in Sources */ = {isa = PBXBuildFile; fileRef = E88B13E6DA78FBD022848DBC /* Cleanup.swift */; };
+		6B0565DE8FDC530888E5001C /* Updates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74E374D3AD1C7263CF3BDB43 /* Updates.swift */; };
+		732E88567B63352A01A46EA5 /* icon.png in Resources */ = {isa = PBXBuildFile; fileRef = C7BFD09635AADDB16DFDBFB0 /* icon.png */; };
+		77F32E592B4A81891CDCE3E0 /* ExtraFolders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14C2E7E5C56A92779F2A04EF /* ExtraFolders.swift */; };
+		7985269E7B549AB9D0B317FF /* Scanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 454F409F0E0F385A9F9779A0 /* Scanner.swift */; };
+		88432FD2E0D3DDCC5FEB1546 /* ReleaseClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83062DE25EB154D5F30355A1 /* ReleaseClient.swift */; };
+		A322BC035F15C8B4ED288950 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFB78894DB454B2D04C03E4D /* ContentView.swift */; };
+		B7FC31B5F0559C68EBF9DAA9 /* UpdateInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64E452719CB41BC4526AD9AF /* UpdateInstaller.swift */; };
+		B839D30C6A99ADB640493559 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C37A27A712D7A547297650E0 /* Cocoa.framework */; };
+		BC7C76D29F7CA805DBCF1914 /* ScannerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51C0AB7647FA9F8114AB3FA1 /* ScannerTests.swift */; };
+		C3A9A1391C7A431363B3234E /* UpdateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A6CEEBE4E3E0833179F9A14 /* UpdateTests.swift */; };
+		C8D43DAA3F424FD7091531D4 /* Scanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 454F409F0E0F385A9F9779A0 /* Scanner.swift */; };
+		D14A53E162B50EE89824DD5F /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFB78894DB454B2D04C03E4D /* ContentView.swift */; };
+		D3D0DDA9FF17A8DD4122B298 /* CleanerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7F7E9D521C7CDDD16B9A20A /* CleanerApp.swift */; };
+		E41BB02640F03747FC9E4B27 /* icon.png in Resources */ = {isa = PBXBuildFile; fileRef = C7BFD09635AADDB16DFDBFB0 /* icon.png */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		14C2E7E5C56A92779F2A04EF /* ExtraFolders.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ExtraFolders.swift; sourceTree = "<group>"; };
+		454F409F0E0F385A9F9779A0 /* Scanner.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Scanner.swift; sourceTree = "<group>"; };
+		51C0AB7647FA9F8114AB3FA1 /* ScannerTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScannerTests.swift; sourceTree = "<group>"; };
+		64E452719CB41BC4526AD9AF /* UpdateInstaller.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UpdateInstaller.swift; sourceTree = "<group>"; };
+		7285EE4457A273C44627B9FF /* AntilopCleaner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AntilopCleaner.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		74E374D3AD1C7263CF3BDB43 /* Updates.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Updates.swift; sourceTree = "<group>"; };
+		7ED4887C700DFEF5C7435F69 /* AntilopCleanerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AntilopCleanerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		83062DE25EB154D5F30355A1 /* ReleaseClient.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ReleaseClient.swift; sourceTree = "<group>"; };
+		8A6CEEBE4E3E0833179F9A14 /* UpdateTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UpdateTests.swift; sourceTree = "<group>"; };
+		C37A27A712D7A547297650E0 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
+		C7BFD09635AADDB16DFDBFB0 /* icon.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; path = icon.png; sourceTree = "<group>"; };
+		E7F7E9D521C7CDDD16B9A20A /* CleanerApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CleanerApp.swift; sourceTree = "<group>"; };
+		E88B13E6DA78FBD022848DBC /* Cleanup.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Cleanup.swift; sourceTree = "<group>"; };
+		EFB78894DB454B2D04C03E4D /* ContentView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		44C4A38B1B938ED30DB5FC00 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B839D30C6A99ADB640493559 /* Cocoa.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C430FE6436FAF247F3E31DA0 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2115506B9252C5B9D1126CB5 /* Cocoa.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		3793EDD582B2478D617D003C /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				92F409A4529A0DB8BF6BE473 /* OS X */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		8F132290E66F20814CCDB2E0 = {
+			isa = PBXGroup;
+			children = (
+				A24DEA705613842C6C6FF07B /* Products */,
+				3793EDD582B2478D617D003C /* Frameworks */,
+				C396659AAF6FCAB4F6ABB951 /* App */,
+				F7D7AACA4CA07AD24F25F7AA /* Tests */,
+			);
+			sourceTree = "<group>";
+		};
+		92F409A4529A0DB8BF6BE473 /* OS X */ = {
+			isa = PBXGroup;
+			children = (
+				C37A27A712D7A547297650E0 /* Cocoa.framework */,
+			);
+			name = "OS X";
+			sourceTree = "<group>";
+		};
+		A24DEA705613842C6C6FF07B /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				7285EE4457A273C44627B9FF /* AntilopCleaner.app */,
+				7ED4887C700DFEF5C7435F69 /* AntilopCleanerTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C396659AAF6FCAB4F6ABB951 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				454F409F0E0F385A9F9779A0 /* Scanner.swift */,
+				EFB78894DB454B2D04C03E4D /* ContentView.swift */,
+				E7F7E9D521C7CDDD16B9A20A /* CleanerApp.swift */,
+				C7BFD09635AADDB16DFDBFB0 /* icon.png */,
+				E88B13E6DA78FBD022848DBC /* Cleanup.swift */,
+				14C2E7E5C56A92779F2A04EF /* ExtraFolders.swift */,
+				83062DE25EB154D5F30355A1 /* ReleaseClient.swift */,
+				64E452719CB41BC4526AD9AF /* UpdateInstaller.swift */,
+				74E374D3AD1C7263CF3BDB43 /* Updates.swift */,
+			);
+			name = App;
+			path = App;
+			sourceTree = "<group>";
+		};
+		F7D7AACA4CA07AD24F25F7AA /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				51C0AB7647FA9F8114AB3FA1 /* ScannerTests.swift */,
+				8A6CEEBE4E3E0833179F9A14 /* UpdateTests.swift */,
+			);
+			name = Tests;
+			path = Tests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		0CECD637EB9B32772B2C2E2A /* AntilopCleaner */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 42B729EABA3E0E653FFE364F /* Build configuration list for PBXNativeTarget "AntilopCleaner" */;
+			buildPhases = (
+				F966927B11F6D1BF74F2E393 /* Sources */,
+				C430FE6436FAF247F3E31DA0 /* Frameworks */,
+				79D8E97C1CF1FF559FBDCD7D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = AntilopCleaner;
+			productName = AntilopCleaner;
+			productReference = 7285EE4457A273C44627B9FF /* AntilopCleaner.app */;
+			productType = "com.apple.product-type.application";
+		};
+		C117039545E9A09B2162FD11 /* AntilopCleanerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D719456C3C3C4686C88AD3EB /* Build configuration list for PBXNativeTarget "AntilopCleanerTests" */;
+			buildPhases = (
+				A9E7FD75C7E9102268860133 /* Sources */,
+				44C4A38B1B938ED30DB5FC00 /* Frameworks */,
+				62A2A6C13D3FDB2FAC5EBB41 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = AntilopCleanerTests;
+			productName = AntilopCleanerTests;
+			productReference = 7ED4887C700DFEF5C7435F69 /* AntilopCleanerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		6A7C6A1161E76C2DD4CCA123 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = 6FDED2FD85FF16EEC2D2FC5D /* Build configuration list for PBXProject "AntilopCleaner" */;
+			compatibilityVersion = "Xcode 3.2";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 8F132290E66F20814CCDB2E0;
+			minimizedProjectReferenceProxies = 0;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A24DEA705613842C6C6FF07B /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				0CECD637EB9B32772B2C2E2A /* AntilopCleaner */,
+				C117039545E9A09B2162FD11 /* AntilopCleanerTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		62A2A6C13D3FDB2FAC5EBB41 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E41BB02640F03747FC9E4B27 /* icon.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		79D8E97C1CF1FF559FBDCD7D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				732E88567B63352A01A46EA5 /* icon.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A9E7FD75C7E9102268860133 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C8D43DAA3F424FD7091531D4 /* Scanner.swift in Sources */,
+				A322BC035F15C8B4ED288950 /* ContentView.swift in Sources */,
+				BC7C76D29F7CA805DBCF1914 /* ScannerTests.swift in Sources */,
+				57FFA9920B62857F9D8DC766 /* Cleanup.swift in Sources */,
+				162FC804A8C1C0A33C8D0FBD /* ExtraFolders.swift in Sources */,
+				1AC2584C3452FC577CF95EDE /* ReleaseClient.swift in Sources */,
+				499BA527240A96294C35E2D4 /* UpdateInstaller.swift in Sources */,
+				6B0565DE8FDC530888E5001C /* Updates.swift in Sources */,
+				C3A9A1391C7A431363B3234E /* UpdateTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F966927B11F6D1BF74F2E393 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7985269E7B549AB9D0B317FF /* Scanner.swift in Sources */,
+				D14A53E162B50EE89824DD5F /* ContentView.swift in Sources */,
+				D3D0DDA9FF17A8DD4122B298 /* CleanerApp.swift in Sources */,
+				463694A1F433272A7E1461F5 /* Cleanup.swift in Sources */,
+				77F32E592B4A81891CDCE3E0 /* ExtraFolders.swift in Sources */,
+				88432FD2E0D3DDCC5FEB1546 /* ReleaseClient.swift in Sources */,
+				B7FC31B5F0559C68EBF9DAA9 /* UpdateInstaller.swift in Sources */,
+				16045F746C5485A5D251F853 /* Updates.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		230BBD64DD63F9DA4E3BB93F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		38F028419E2E1622CAB78F34 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Antilop Cleaner";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.9.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.antilopgames.AntilopCleaner;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		4AC8B6937B36E4E0C4D31461 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		A5F6197CDB3CA9724B7C9D0E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.antilopgames.AntilopCleanerTests;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		B3C2EB4650662E0CB90509E7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "-";
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.antilopgames.AntilopCleanerTests;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		B588B536E158201A0200BAB8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Antilop Cleaner";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.9.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.antilopgames.AntilopCleaner;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		42B729EABA3E0E653FFE364F /* Build configuration list for PBXNativeTarget "AntilopCleaner" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				38F028419E2E1622CAB78F34 /* Release */,
+				B588B536E158201A0200BAB8 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		6FDED2FD85FF16EEC2D2FC5D /* Build configuration list for PBXProject "AntilopCleaner" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4AC8B6937B36E4E0C4D31461 /* Debug */,
+				230BBD64DD63F9DA4E3BB93F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D719456C3C3C4686C88AD3EB /* Build configuration list for PBXNativeTarget "AntilopCleanerTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B3C2EB4650662E0CB90509E7 /* Release */,
+				A5F6197CDB3CA9724B7C9D0E /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 6A7C6A1161E76C2DD4CCA123 /* Project object */;
+}
