@@ -53,6 +53,8 @@ public static class Texts
         ["ClearText"] = new("Yalnızca bu liste silinir, dosyalarına dokunulmaz. Bu işlem geri alınamaz.", "Only this list is removed, your files are not touched. This can't be undone."),
         ["ClearFailed"] = new("Geçmiş temizlenemedi. Dosyayı başka bir program kullanıyor olabilir.", "The history could not be cleared. Another program may be using the file."),
         ["BinHint"] = new("Kutuyu boşaltmadıysan taşınan dosyaları geri alabilirsin.", "You can restore moved files if you haven't emptied the bin."),
+        ["EmptyBin"] = new("Kutuyu boşalt…", "Empty the bin…"),
+        ["Empty"] = new("Boşalt", "Empty"),
         ["OpenBin"] = new("Kutuyu aç", "Open the bin"),
         ["SpaceTitle"] = new("Diskini neyin doldurduğunu gör", "See what fills your drive"),
         ["SpaceText"] = new("Klasörler büyükten küçüğe sıralanır. Buradan hiçbir şey silinmez.", "Folders are listed from largest to smallest. Nothing is deleted here."),
