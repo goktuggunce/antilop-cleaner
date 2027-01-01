@@ -1,0 +1,159 @@
+<Window x:Class="AntilopCleaner.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Antilop Cleaner" Width="820" Height="700" MinWidth="720" MinHeight="520" WindowStartupLocation="CenterScreen"
+        WindowStyle="None" Background="Transparent" Foreground="{DynamicResource Text}" FontFamily="Segoe UI Variable Text, Segoe UI" UseLayoutRounding="True">
+  <WindowChrome.WindowChrome><WindowChrome CaptionHeight="46" GlassFrameThickness="-1" ResizeBorderThickness="6" CornerRadius="0" UseAeroCaptionButtons="False"/></WindowChrome.WindowChrome>
+  <Window.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/AntilopCleaner;component/Styles.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary></Window.Resources>
+  <Grid>
+    <Grid x:Name="Body">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+
+      <Border Background="{DynamicResource Side}" BorderBrush="{DynamicResource Edge}" BorderThickness="0,0,0,1">
+        <StackPanel>
+          <DockPanel Height="46" Margin="24,0,14,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Background="Transparent" VerticalAlignment="Center" Margin="16,0,0,0">
+              <Button Style="{StaticResource Light}" Background="#FEBC2E" Tag="M0,0 L7,0" Click="Minimize_Click" AutomationProperties.Name="{Binding [Minimize]}" ToolTip="{Binding [Minimize]}"/>
+              <Button Style="{StaticResource Light}" Background="#28C840" Tag="M3.5,0 L3.5,7 M0,3.5 L7,3.5" Click="Zoom_Click" AutomationProperties.Name="{Binding [Zoom]}" ToolTip="{Binding [Zoom]}"/>
+              <Button Style="{StaticResource Light}" Background="#FF5F57" Tag="M0,0 L5,5 M5,0 L0,5" Click="Close_Click" AutomationProperties.Name="{Binding [Close]}" ToolTip="{Binding [Close]}"/>
+            </StackPanel>
+            <ToggleButton DockPanel.Dock="Right" Style="{StaticResource LanguagePill}" IsChecked="{Binding IsEnglish}" VerticalAlignment="Center" AutomationProperties.Name="{Binding [Language]}" ToolTip="{Binding [Language]}"/>
+            <Image Source="/AntilopCleaner;component/Assets/icon.png" Width="28" Height="28" RenderOptions.BitmapScalingMode="HighQuality"/>
+            <TextBlock Text="Antilop Cleaner" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0"/>
+            <Border Background="{DynamicResource Track}" CornerRadius="8" Padding="2" Height="28" HorizontalAlignment="Center" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True"><StackPanel Orientation="Horizontal">
+              <RadioButton GroupName="tab" Style="{StaticResource Segment}" Content="{Binding [CleanTab]}" IsChecked="{Binding IsCleanTab}" IsEnabled="{Binding CanScan}"/>
+              <RadioButton GroupName="tab" Style="{StaticResource Segment}" Content="{Binding [SpaceTab]}" IsChecked="{Binding IsSpaceTab}" IsEnabled="{Binding CanScan}"/>
+              <RadioButton GroupName="tab" Style="{StaticResource Segment}" Content="{Binding [HistoryTab]}" IsChecked="{Binding IsHistoryTab}" IsEnabled="{Binding CanScan}"/></StackPanel></Border>
+          </DockPanel>
+          <DockPanel Margin="24,4,24,16">
+            <Button DockPanel.Dock="Right" Content="{Binding [Rescan]}" Style="{StaticResource Push}" IsEnabled="{Binding CanScan}" Visibility="{Binding RescanVisible}" Click="Scan_Click" VerticalAlignment="Center" Margin="24,0,0,0"/>
+            <StackPanel VerticalAlignment="Center">
+              <DockPanel><TextBlock DockPanel.Dock="Right" Text="{Binding TotalText}" Style="{StaticResource Soft}" VerticalAlignment="Center"/>
+                <StackPanel Orientation="Horizontal"><ComboBox Style="{StaticResource DrivePicker}" ItemsSource="{Binding Drives}" SelectedItem="{Binding SelectedDrive}" IsEnabled="{Binding CanScan}" DropDownOpened="Drives_Opened" AutomationProperties.Name="{Binding [Drive]}" ToolTip="{Binding [Drive]}"/><TextBlock Text="{Binding FreeLine}" FontSize="13" VerticalAlignment="Center" Margin="10,0,0,0"/><TextBlock Text="{Binding GainText}" Visibility="{Binding GainVisible}" Style="{StaticResource Soft}" VerticalAlignment="Center" Margin="10,0,0,0"/></StackPanel></DockPanel>
+              <Grid Height="8" Margin="0,7,0,0"><Border Background="{DynamicResource Track}" CornerRadius="4"/>
+                <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="{Binding UsedWidth}"/><ColumnDefinition Width="{Binding GainWidth}"/><ColumnDefinition Width="{Binding FreeWidth}"/></Grid.ColumnDefinitions>
+                  <Border Background="{DynamicResource Accent}" CornerRadius="4,0,0,4"/><Border Grid.Column="1" Background="{DynamicResource Gain}"/></Grid></Grid>
+            </StackPanel>
+          </DockPanel>
+        </StackPanel>
+      </Border>
+
+      <Grid Grid.Row="1" Background="{DynamicResource Main}">
+        <Grid Visibility="{Binding ListVisible}">
+          <Grid x:Name="ListHost"><ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto">
+            <StackPanel><StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Margin" Value="24,20,12,104"/><Style.Triggers><DataTrigger Binding="{Binding ComputedVerticalScrollBarVisibility, ElementName=Scroller}" Value="Collapsed"><Setter Property="Margin" Value="24,20,24,104"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+              <TextBlock Text="{Binding Message}" Visibility="{Binding MessageVisible}" Foreground="{DynamicResource Warn}" TextWrapping="Wrap" Margin="4,0,0,14"/>
+              <StackPanel Visibility="{Binding SafeVisible}" Margin="0,0,0,26">
+                <TextBlock Text="{Binding [SafeTitle]}" FontSize="14" FontWeight="SemiBold" Margin="4,0"/>
+                <TextBlock Text="{Binding [SafeText]}" Style="{StaticResource Soft}" Margin="4,1,4,9"/>
+                <Border Style="{StaticResource Card}"><ItemsControl ItemsSource="{Binding Safe}" ItemTemplate="{StaticResource Row}" IsTabStop="False"/></Border>
+              </StackPanel>
+              <StackPanel Visibility="{Binding ReviewVisible}">
+                <TextBlock Text="{Binding [ReviewTitle]}" FontSize="14" FontWeight="SemiBold" Margin="4,0"/>
+                <TextBlock Text="{Binding [ReviewText]}" Style="{StaticResource Soft}" Margin="4,1,4,9"/>
+                <Border Style="{StaticResource Card}"><ItemsControl ItemsSource="{Binding Review}" ItemTemplate="{StaticResource Row}" IsTabStop="False"/></Border>
+              </StackPanel>
+              <TextBlock Text="{Binding NothingText}" Visibility="{Binding EmptyVisible}" FontSize="14" HorizontalAlignment="Center" Margin="0,120,0,0"/>
+            </StackPanel>
+          </ScrollViewer></Grid>
+
+          <Grid x:Name="GlassBar" Visibility="{Binding AnyVisible}" VerticalAlignment="Bottom" Height="64" Margin="24,0,24,18">
+            <Grid x:Name="GlassClip"><Border x:Name="GlassBlur" Margin="-40"><Border.Effect><BlurEffect Radius="26" RenderingBias="Performance"/></Border.Effect></Border></Grid>
+            <Border Background="{DynamicResource Bar}" BorderBrush="{DynamicResource Shine}" BorderThickness="1" CornerRadius="16"/>
+            <DockPanel Margin="20,0,14,0">
+              <Button DockPanel.Dock="Right" Content="{Binding [Delete]}" Style="{StaticResource PushMain}" Padding="26,9" IsEnabled="{Binding CanClean}" Click="Clean_Click" VerticalAlignment="Center"/>
+              <StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding SelectedText}" FontSize="15" FontWeight="SemiBold"/><TextBlock Text="{Binding SelectedNote}" Visibility="{Binding HasReview}" Style="{StaticResource Soft}"/></StackPanel>
+            </DockPanel>
+          </Grid>
+        </Grid>
+
+        <Grid Visibility="{Binding SpaceVisible}"><DockPanel DataContext="{Binding Space}" Margin="24,14,0,0">
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,24,2">
+            <Button DockPanel.Dock="Left" Tag="up" Style="{StaticResource Glyph}" Content="&#xE72B;" IsEnabled="{Binding CanGoUp}" ToolTip="{Binding [Up]}" AutomationProperties.Name="{Binding [Up]}"/>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" Margin="16,0,0,0"/>
+            <ScrollViewer x:Name="CrumbScroller" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Focusable="False"><ItemsControl ItemsSource="{Binding Crumbs}" IsTabStop="False" VerticalAlignment="Center"><ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate>
+              <StackPanel Orientation="Horizontal"><Button Tag="crumb" Style="{StaticResource CrumbButton}" Content="{Binding Name}" FontWeight="{Binding Weight}"/><TextBlock Text="&#xE76C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="9" Foreground="{DynamicResource Soft}" VerticalAlignment="Center" Visibility="{Binding Arrow}"/></StackPanel>
+            </DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
+          </DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="{Binding [SpaceHint]}" Style="{StaticResource Soft}" Margin="7,0,24,10"/>
+          <ScrollViewer x:Name="SpaceScroller" VerticalScrollBarVisibility="Auto" Style="{StaticResource ListScroller}"><StackPanel Margin="0,0,0,20">
+            <Border Style="{StaticResource Card}"><ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource SpaceRow}" IsTabStop="False"/></Border>
+            <TextBlock Text="{Binding [SpaceEmpty]}" Visibility="{Binding EmptyVisible}" HorizontalAlignment="Center" Margin="0,90,0,0"/>
+          </StackPanel></ScrollViewer>
+        </DockPanel></Grid>
+
+        <Grid Visibility="{Binding HistoryVisible}"><Grid DataContext="{Binding History}">
+          <DockPanel Margin="24,16,0,0" Visibility="{Binding AnyVisible}">
+            <DockPanel DockPanel.Dock="Top" Margin="4,0,24,12">
+              <Button DockPanel.Dock="Right" Content="{Binding [ClearHistory]}" Style="{StaticResource Push}" Click="AskClear_Click" VerticalAlignment="Center" Margin="16,0,0,0"/>
+              <StackPanel><TextBlock Text="{Binding Total}" FontSize="14" FontWeight="SemiBold"/><TextBlock Text="{Binding [HistoryHint]}" Style="{StaticResource Soft}" Margin="0,1,0,0"/><TextBlock Text="{Binding [ClearFailed]}" Visibility="{Binding FailedVisible}" Foreground="{DynamicResource Warn}" FontSize="12.5" TextWrapping="Wrap"/></StackPanel>
+            </DockPanel>
+            <ScrollViewer x:Name="HistoryScroller" VerticalScrollBarVisibility="Auto" Style="{StaticResource ListScroller}"><Border Style="{StaticResource Card}" VerticalAlignment="Top" Margin="0,0,0,20"><ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource HistoryRow}" IsTabStop="False"/></Border></ScrollViewer>
+          </DockPanel>
+          <StackPanel Visibility="{Binding EmptyVisible}" VerticalAlignment="Center"><TextBlock Text="{Binding [HistoryEmpty]}" FontSize="18" FontWeight="SemiBold" TextAlignment="Center"/><TextBlock Text="{Binding [HistoryEmptyText]}" Style="{StaticResource Soft}" FontSize="14" TextAlignment="Center" Margin="0,6,0,0"/></StackPanel>
+        </Grid></Grid>
+
+        <StackPanel Visibility="{Binding StartVisible}" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="380">
+          <TextBlock Text="{Binding StartTitle}" FontSize="22" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI" TextAlignment="Center" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding StartText}" Style="{StaticResource Soft}" FontSize="14" TextAlignment="Center" Margin="0,8,0,22"/>
+          <Button Content="{Binding [Scan]}" Style="{StaticResource PushMain}" FontSize="14" Padding="38,10" HorizontalAlignment="Center" Click="Scan_Click"/>
+        </StackPanel>
+
+        <StackPanel Visibility="{Binding BusyVisible}" VerticalAlignment="Center" HorizontalAlignment="Center" Width="300">
+          <TextBlock Text="{Binding ProgressText}" FontSize="15" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap"/>
+          <ProgressBar Style="{StaticResource Progress}" IsIndeterminate="{Binding IsScanning}" Value="{Binding Progress, Mode=OneWay}" Margin="0,16,0,20"/>
+          <Button Content="{Binding [Stop]}" Style="{StaticResource Push}" Click="Cancel_Click" HorizontalAlignment="Center"/>
+        </StackPanel>
+
+        <StackPanel Visibility="{Binding DoneVisible}" VerticalAlignment="Center" Margin="40">
+          <TextBlock Text="{Binding DoneTitle}" FontSize="26" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI" TextAlignment="Center" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding DoneText}" Style="{StaticResource Soft}" FontSize="14" TextAlignment="Center" MaxWidth="420" Margin="0,8,0,0"/>
+          <StackPanel Visibility="{Binding SkippedVisible}" Margin="0,30,0,0">
+            <TextBlock Text="{Binding SkippedText}" FontSize="14" FontWeight="SemiBold" Margin="4,0,0,8"/>
+            <Border Style="{StaticResource Card}" Padding="16,8,4,8"><ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto"><ItemsControl ItemsSource="{Binding SkippedItems}" IsTabStop="False"><ItemsControl.ItemTemplate><DataTemplate>
+              <StackPanel Margin="0,5,12,5"><TextBlock Text="{Binding Path}" FontSize="12.5" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}"/><TextBlock Text="{Binding Info}" Style="{StaticResource Soft}" FontSize="12"/></StackPanel>
+            </DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer></Border>
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </Grid>
+
+    <Grid Background="{DynamicResource Dim}" Visibility="{Binding ConfirmVisible}" KeyboardNavigation.TabNavigation="Cycle">
+      <Border Width="410" VerticalAlignment="Center" HorizontalAlignment="Center" CornerRadius="16" Padding="24" Background="{DynamicResource Sheet}" BorderBrush="{DynamicResource Shine}" BorderThickness="1">
+        <StackPanel>
+          <TextBlock Text="{Binding ConfirmTitle}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding ConfirmDelete}" Visibility="{Binding HasSafe}" TextWrapping="Wrap" FontSize="13" LineHeight="19" Margin="0,10,0,0"/>
+          <TextBlock Text="{Binding ConfirmRecycle}" Visibility="{Binding HasReview}" TextWrapping="Wrap" FontSize="13" LineHeight="19" Margin="0,10,0,0"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+            <Button x:Name="BackButton" Content="{Binding [Cancel]}" IsCancel="True" Style="{StaticResource Push}" Click="Back_Click" Margin="0,0,10,0"/>
+            <Button Content="{Binding ConfirmAction}" Style="{StaticResource PushMain}" Padding="26,7" Click="Confirm_Click"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <Grid Background="{DynamicResource Dim}" Visibility="{Binding AskCloseVisible}" KeyboardNavigation.TabNavigation="Cycle">
+      <Border Width="380" VerticalAlignment="Center" HorizontalAlignment="Center" CornerRadius="16" Padding="24" Background="{DynamicResource Sheet}" BorderBrush="{DynamicResource Shine}" BorderThickness="1">
+        <StackPanel>
+          <TextBlock Text="{Binding CloseTitle}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding CloseText}" TextWrapping="Wrap" FontSize="13" LineHeight="19" Margin="0,10,0,0"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+            <Button x:Name="KeepOpenButton" Content="{Binding [Cancel]}" IsCancel="True" Style="{StaticResource Push}" Click="Back_Click" Margin="0,0,10,0"/>
+            <Button Content="{Binding [CloseApp]}" Style="{StaticResource PushMain}" Padding="26,7" Click="CloseApp_Click"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <Grid Background="{DynamicResource Dim}" Visibility="{Binding ClearHistoryVisible}" KeyboardNavigation.TabNavigation="Cycle">
+      <Border Width="380" VerticalAlignment="Center" HorizontalAlignment="Center" CornerRadius="16" Padding="24" Background="{DynamicResource Sheet}" BorderBrush="{DynamicResource Shine}" BorderThickness="1">
+        <StackPanel>
+          <TextBlock Text="{Binding [ClearTitle]}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+          <TextBlock Text="{Binding [ClearText]}" TextWrapping="Wrap" FontSize="13" LineHeight="19" Margin="0,10,0,0"/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+            <Button x:Name="KeepHistoryButton" Content="{Binding [Cancel]}" IsCancel="True" Style="{StaticResource Push}" Click="Back_Click" Margin="0,0,10,0"/>
+            <Button Content="{Binding [ClearHistory]}" Style="{StaticResource PushMain}" Click="ClearHistory_Click"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>
