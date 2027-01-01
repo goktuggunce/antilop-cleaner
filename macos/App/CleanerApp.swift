@@ -2,10 +2,6 @@ import SwiftUI
 
 @main
 struct CleanerApp: App {
-    init() {
-        NSApplication.shared.applicationIconImage = ResourceBundle.icon
-    }
-
     var body: some Scene {
         Window("Antilop Cleaner", id: "main") {
             ContentView()
