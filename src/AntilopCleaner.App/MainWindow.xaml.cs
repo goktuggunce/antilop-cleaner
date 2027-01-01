@@ -19,22 +19,27 @@ public partial class MainWindow : Window
     public MainWindow(Core.Folders? folders)
     {
         Model = new(folders); InitializeComponent(); DataContext = Model; Theme.Apply(this);
+        VersionLabel.Text = "v" + typeof(MainWindow).Assembly.GetName().Version.ToString(3);
         Model.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName != nameof(Model.Stage)) return;
             var sheet = Model.Stage is Stage.Confirm or Stage.AskClose or Stage.ClearHistory or Stage.AskEmpty;
+            if (!sheet && Body.IsEnabled && SystemParameters.ClientAreaAnimation)
+            {
+                Page.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(
+                    .65, 1, TimeSpan.FromMilliseconds(160)) { FillBehavior = System.Windows.Media.Animation.FillBehavior.Stop });
+            }
             Body.Effect = sheet ? new BlurEffect { Radius = 14, RenderingBias = RenderingBias.Performance } : null;
             Body.IsEnabled = !sheet;
             if (_closeWhenDone && !Model.IsBusy) Dispatcher.BeginInvoke(Close);
         };
-        GlassBar.SizeChanged += (_, _) => UpdateGlass(); Scroller.SizeChanged += (_, _) => UpdateGlass();
         Model.Space.PropertyChanged += (_, _) =>
         {
             if (ReferenceEquals(_shownFolder, Model.Space.Current)) return; // dil değişince kaydırma bozulmasın
             _shownFolder = Model.Space.Current; SpaceScroller.ScrollToTop(); Dispatcher.BeginInvoke(CrumbScroller.ScrollToRightEnd, System.Windows.Threading.DispatcherPriority.Loaded);
         };
-        MouseDown += async (_, e) => { if (e.ChangedButton == MouseButton.XButton1 && Model.Stage == Stage.Space) await Model.Space.UpAsync(); };
-        KeyDown += async (_, e) => { if (e.Key == Key.Back && Model.Stage == Stage.Space) await Model.Space.UpAsync(); };
+        MouseDown += async (_, e) => { if (Body.IsEnabled && e.ChangedButton == MouseButton.XButton1 && Model.Stage == Stage.Space) await Model.Space.UpAsync(); };
+        KeyDown += async (_, e) => { if (Body.IsEnabled && e.Key == Key.Back && Model.Stage == Stage.Space) await Model.Space.UpAsync(); };
         AddHandler(Button.ClickEvent, new RoutedEventHandler(RowButton));
         AddHandler(PreviewMouseWheelEvent, new MouseWheelEventHandler(PassWheel));
         SystemEvents.UserPreferenceChanged += ThemeChanged; Closed += (_, _) => SystemEvents.UserPreferenceChanged -= ThemeChanged;
@@ -47,18 +52,6 @@ public partial class MainWindow : Window
     }
 
     void ThemeChanged(object s, UserPreferenceChangedEventArgs e) => Dispatcher.BeginInvoke(() => Theme.Apply(this));
-
-    // Çubuğun camı: listenin tam altına denk gelen parçasını bulanık çizer.
-    void UpdateGlass()
-    {
-        if (GlassBar.ActualWidth == 0 || Scroller.ActualWidth == 0) return;
-        GlassClip.Clip = new RectangleGeometry(new(0, 0, GlassBar.ActualWidth, GlassBar.ActualHeight), 16, 16);
-        // Listenin net hali camın arkasından görünmesin; yerine bulanık kopyası çizilir.
-        var hole = new Rect(GlassBar.TranslatePoint(new(0, 0), ListHost), GlassBar.RenderSize);
-        ListHost.Clip = new CombinedGeometry(GeometryCombineMode.Exclude, new RectangleGeometry(new(ListHost.RenderSize)), new RectangleGeometry(hole, 16, 16));
-        var at = GlassBar.TranslatePoint(new(-40, -40), Scroller);
-        GlassBlur.Background = new VisualBrush(Scroller) { ViewboxUnits = BrushMappingMode.Absolute, Viewbox = new(at, new Size(GlassBar.ActualWidth + 80, GlassBar.ActualHeight + 80)), Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top };
-    }
 
     // İçteki dosya listesi sona gelince tekerlek dıştaki listeyi kaydırır.
     void PassWheel(object s, MouseWheelEventArgs e)
@@ -108,6 +101,67 @@ public partial class MainWindow : Window
     void ClearHistory_Click(object s, RoutedEventArgs e) => Model.ClearHistory();
     async void AskEmpty_Click(object s, RoutedEventArgs e) { await Model.AskEmptyBinAsync(); if (Model.Stage == Stage.AskEmpty) _ = Dispatcher.BeginInvoke(() => KeepBinButton.Focus()); }
     async void EmptyBin_Click(object s, RoutedEventArgs e) => await Model.EmptyBinAsync();
+    static string? InstalledUninstaller()
+    {
+        const string key = @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\AntilopGames.AntilopCleaner_is1";
+        var dir = AppDomain.CurrentDomain.BaseDirectory;
+        var path = Path.Combine(dir, "unins000.exe");
+        var registered = (Registry.GetValue(key, "UninstallString", null) as string)?.Trim('"');
+        return string.Equals(registered, path, StringComparison.OrdinalIgnoreCase)
+            && File.Exists(path) && File.Exists(Path.ChangeExtension(path, ".dat")) ? path : null;
+    }
+
+    void Settings_Click(object sender, RoutedEventArgs e)
+    {
+        if (!Model.CanScan) return;
+        (Theme.Force switch { true => DarkTheme, false => LightTheme, null => AutoTheme }).IsChecked = true;
+        var installed = InstalledUninstaller() != null;
+        UninstallButton.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
+        RemovalInfo.SetBinding(TextBlock.TextProperty, installed ? "[RemovalInfo]" : "[Portable]");
+        Body.IsEnabled = false;
+        Body.Effect = new BlurEffect { Radius = 10, RenderingBias = RenderingBias.Performance };
+        SettingsPanel.Visibility = Visibility.Visible;
+        CloseSettings.Focus();
+    }
+
+    void Theme_Click(object sender, RoutedEventArgs e) =>
+        Theme.Select(this, sender == AutoTheme ? null : sender == DarkTheme);
+
+    void Settings_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape) return;
+        e.Handled = true;
+        CloseSettings_Click(sender, e);
+    }
+
+    void CloseSettings_Click(object sender, RoutedEventArgs e)
+    {
+        SettingsPanel.Visibility = Visibility.Collapsed;
+        Body.Effect = null;
+        Body.IsEnabled = true;
+        SettingsButton.Focus();
+    }
+
+    void Uninstall_Click(object sender, RoutedEventArgs e)
+    {
+        if (Model.IsBusy) return;
+        try
+        {
+            // Inno Setup asks for confirmation before removing any files.
+            var uninstaller = InstalledUninstaller() ?? throw new InvalidOperationException();
+            using var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(uninstaller)
+            {
+                UseShellExecute = false,
+                WorkingDirectory = Path.GetTempPath()
+            });
+            if (process != null) Close();
+        }
+        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or IOException)
+        {
+            MessageBox.Show(this, Texts.Get("RemovalError"), Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
     void Close_Click(object s, RoutedEventArgs e) => Close();
     void Minimize_Click(object s, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     void Zoom_Click(object s, RoutedEventArgs e) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
@@ -120,7 +174,7 @@ public partial class MainWindow : Window
     }
 
     // Çerçevesiz pencere ekranı kaplarken görev çubuğunun üstüne taşmasın.
-    static IntPtr Hook(IntPtr h, int msg, IntPtr w, IntPtr l, ref bool handled)
+    IntPtr Hook(IntPtr h, int msg, IntPtr w, IntPtr l, ref bool handled)
     {
         if (msg != 0x24) return IntPtr.Zero;
         var info = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
@@ -128,7 +182,7 @@ public partial class MainWindow : Window
         var m = Marshal.PtrToStructure<MINMAXINFO>(l); var dpi = GetDpiForWindow(h) / 96.0;
         m.MaxPosition = new() { X = info.Work.Left - info.Monitor.Left, Y = info.Work.Top - info.Monitor.Top };
         m.MaxSize = new() { X = info.Work.Right - info.Work.Left, Y = info.Work.Bottom - info.Work.Top };
-        m.MinTrack = new() { X = (int)(720 * dpi), Y = (int)(520 * dpi) };
+        m.MinTrack = new() { X = (int)(MinWidth * dpi), Y = (int)(MinHeight * dpi) };
         Marshal.StructureToPtr(m, l, false); handled = true; return IntPtr.Zero;
     }
 #pragma warning disable CS0649 // Windows doldurur

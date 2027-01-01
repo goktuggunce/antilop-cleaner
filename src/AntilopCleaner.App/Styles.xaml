@@ -13,24 +13,31 @@
   <Style x:Key="PushMain" TargetType="Button" BasedOn="{StaticResource Push}">
     <Setter Property="Foreground" Value="White"/><Setter Property="FontWeight" Value="SemiBold"/>
     <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-      <Border x:Name="b" Background="{DynamicResource Accent}" CornerRadius="8" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+      <Border x:Name="b" Background="{DynamicResource Primary}" BorderBrush="{DynamicResource Rim}" BorderThickness="1" CornerRadius="12" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
       <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource AccentDown}"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Opacity" Value=".8"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value=".4"/></Trigger></ControlTemplate.Triggers>
     </ControlTemplate></Setter.Value></Setter>
   </Style>
-  <Style x:Key="LanguagePill" TargetType="ToggleButton">
-    <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/><Setter Property="FontSize" Value="11.5"/>
-    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToggleButton">
-      <Border Width="76" Height="24" CornerRadius="12" Background="{DynamicResource Track}"><Grid>
-        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-        <Border x:Name="thumb" Width="36" Height="20" Margin="2,0,0,0" HorizontalAlignment="Left" CornerRadius="10" Background="{DynamicResource Control}"><Border.RenderTransform><TranslateTransform X="0"/></Border.RenderTransform></Border>
-        <TextBlock x:Name="tr" Text="TR" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Text}" FontWeight="SemiBold"/>
-        <TextBlock x:Name="en" Grid.Column="1" Text="ENG" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Soft}"/>
-      </Grid></Border>
-      <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True">
-        <Setter TargetName="tr" Property="Foreground" Value="{DynamicResource Soft}"/><Setter TargetName="tr" Property="FontWeight" Value="Normal"/><Setter TargetName="en" Property="Foreground" Value="{DynamicResource Text}"/><Setter TargetName="en" Property="FontWeight" Value="SemiBold"/>
-        <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="36" Duration="0:0:0.2"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="0" Duration="0:0:0.2"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.ExitActions>
-      </Trigger></ControlTemplate.Triggers>
-    </ControlTemplate></Setter.Value></Setter>
+  <Style x:Key="Choice" TargetType="RadioButton">
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Soft}"/>
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Border x:Name="surface" Background="Transparent" CornerRadius="8" Padding="10,8" Margin="2">
+            <ContentPresenter HorizontalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="surface" Property="Background" Value="{DynamicResource Line}"/></Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="surface" Property="Background" Value="{DynamicResource Control}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+              <Setter Property="FontWeight" Value="SemiBold"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
   </Style>
   <Style x:Key="Check" TargetType="CheckBox">
     <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
@@ -47,9 +54,31 @@
   </Style>
   <Style x:Key="ListScroller" TargetType="ScrollViewer"><Setter Property="Padding" Value="0,0,12,0"/><Style.Triggers><Trigger Property="ComputedVerticalScrollBarVisibility" Value="Collapsed"><Setter Property="Padding" Value="0,0,24,0"/></Trigger></Style.Triggers></Style>
   <Style x:Key="Segment" TargetType="RadioButton">
-    <Setter Property="Foreground" Value="{DynamicResource Soft}"/><Setter Property="FontSize" Value="12.5"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
-    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton"><Border x:Name="b" CornerRadius="6" Background="Transparent" Padding="13,0"><ContentPresenter VerticalAlignment="Center"/></Border>
-      <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource Control}"/><Setter Property="Foreground" Value="{DynamicResource Text}"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value=".6"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+    <Setter Property="Margin" Value="0,2"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Border x:Name="b" Background="Transparent" Padding="13,11" CornerRadius="10" BorderThickness="1" BorderBrush="Transparent">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="{TemplateBinding Tag}" FontSize="17" VerticalAlignment="Center" Margin="0,0,12,0"/>
+              <TextBlock Text="{TemplateBinding Content}" FontSize="14" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource Line}"/></Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="b" Property="Background" Value="{DynamicResource Tint}"/>
+              <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Shine}"/>
+              <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+              <Setter Property="FontWeight" Value="SemiBold"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value=".65"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
   </Style>
   <Style x:Key="CrumbButton" TargetType="Button">
     <Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter Property="FontSize" Value="13"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
@@ -83,7 +112,7 @@
   <Style x:Key="Light" TargetType="Button">
     <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
     <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-      <Border Background="Transparent" Padding="4"><Grid Width="17" Height="17"><Ellipse Fill="{TemplateBinding Background}" Stroke="#26000000" StrokeThickness="1"/>
+      <Border Background="Transparent" Padding="4"><Grid Width="16" Height="16"><Ellipse Fill="{TemplateBinding Background}" Stroke="#26000000" StrokeThickness="1"/>
         <Path Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Stroke="#A6000000" StrokeThickness="1.5" HorizontalAlignment="Center" VerticalAlignment="Center"
               Visibility="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=StackPanel}, Converter={StaticResource Vis}}"/></Grid></Border></ControlTemplate></Setter.Value></Setter>
   </Style>
@@ -97,7 +126,7 @@
     <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox"><Grid>
       <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"><ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
         <Border x:Name="b" Background="{DynamicResource Control}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="7"/><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource ControlOver}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></ToggleButton.Template></ToggleButton>
-      <StackPanel Orientation="Horizontal" Margin="10,4,9,4" IsHitTestVisible="False"><TextBlock Text="{Binding SelectedItem.Name, RelativeSource={RelativeSource TemplatedParent}}" FontWeight="SemiBold" MaxWidth="190" TextTrimming="CharacterEllipsis"/>
+      <StackPanel Orientation="Horizontal" Margin="10,4,9,4" IsHitTestVisible="False"><TextBlock Text="{Binding SelectedItem.Name, RelativeSource={RelativeSource TemplatedParent}}" FontWeight="SemiBold" MaxWidth="110" TextTrimming="CharacterEllipsis"/>
         <Path Data="M0,3.5 L3.5,0 L7,3.5 M0,7 L3.5,10.5 L7,7" Stroke="{DynamicResource Soft}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="9,0,0,0"/></StackPanel>
       <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" VerticalOffset="4" HorizontalOffset="-5" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
         <Border Background="{DynamicResource Menu}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="10" Padding="5" Margin="5,0,16,16"><Border.Effect><DropShadowEffect BlurRadius="14" ShadowDepth="3" Opacity=".28"/></Border.Effect>
@@ -129,8 +158,8 @@
         <StackPanel Grid.Column="1" Margin="6,0,16,0" VerticalAlignment="Center">
           <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"/>
           <TextBlock Text="{Binding Why}" Style="{StaticResource Soft}" Margin="0,1,0,0"/>
-          <DockPanel Visibility="{Binding NoteVisibility}" LastChildFill="False" Margin="0,4,0,0"><TextBlock Text="{Binding Note}" Foreground="{DynamicResource Warn}" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" MaxWidth="440"/>
-            <Button Tag="close-app" Style="{StaticResource Push}" Content="{Binding [CloseApp]}" Visibility="{Binding CloseVisibility}" AutomationProperties.Name="{Binding CloseLabel}" FontSize="12" Padding="11,3" Margin="10,0,0,0"/></DockPanel>
+          <DockPanel Visibility="{Binding NoteVisibility}" LastChildFill="True" Margin="0,4,0,0"><Button DockPanel.Dock="Right" Tag="close-app" Style="{StaticResource Push}" Content="{Binding [CloseApp]}" Visibility="{Binding CloseVisibility}" AutomationProperties.Name="{Binding CloseLabel}" FontSize="12" Padding="11,3" Margin="10,0,0,0"/>
+            <TextBlock Text="{Binding Note}" Foreground="{DynamicResource Warn}" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center" MaxWidth="440"/></DockPanel>
         </StackPanel>
         <TextBlock Grid.Column="2" Text="{Binding Size}" FontSize="14" VerticalAlignment="Center" Margin="0,0,6,0"/>
         <ToggleButton Grid.Column="3" Style="{StaticResource Chevron}" IsChecked="{Binding IsExpanded}" ToolTip="{Binding [ShowFiles]}" AutomationProperties.Name="{Binding FilesLabel}" VerticalAlignment="Center"/>
@@ -173,4 +202,37 @@
     </Grid>
     <DataTemplate.Triggers><DataTrigger Binding="{Binding RelativeSource={RelativeSource PreviousData}}" Value="{x:Null}"><Setter TargetName="line" Property="Visibility" Value="Collapsed"/></DataTrigger></DataTemplate.Triggers>
   </DataTemplate>
+  <ControlTemplate x:Key="ScanArt" TargetType="ContentControl">
+    <Viewbox>
+      <Canvas Width="228" Height="174">
+        <Ellipse Width="170" Height="22" Canvas.Left="28" Canvas.Top="143" Fill="#335129B9">
+          <Ellipse.Effect><BlurEffect Radius="14"/></Ellipse.Effect>
+        </Ellipse>
+        <Path Data="M30 118 V42 Q30 28 44 28 H83 C96 28 96 44 108 44 H172 Q186 44 186 58 V128 Q186 142 172 142 H44 Q30 142 30 128 Z">
+          <Path.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#987BFF" Offset="0"/><GradientStop Color="#5123CB" Offset="1"/>
+          </LinearGradientBrush></Path.Fill>
+        </Path>
+        <Rectangle Canvas.Left="50" Canvas.Top="43" RadiusX="9" RadiusY="9" Width="113" Height="85" Fill="#D5CAFF" RenderTransformOrigin=".5,.5">
+          <Rectangle.RenderTransform><RotateTransform Angle="-10"/></Rectangle.RenderTransform>
+        </Rectangle>
+        <Rectangle Canvas.Left="61" Canvas.Top="49" RadiusX="9" RadiusY="9" Width="111" Height="81" Fill="#FAFAFF" RenderTransformOrigin=".5,.5">
+          <Rectangle.RenderTransform><RotateTransform Angle="5"/></Rectangle.RenderTransform>
+        </Rectangle>
+        <Path Data="M31 67 H185 Q198 67 196 81 L187 134 Q185 147 171 147 H45 Q31 147 29 134 L20 81 Q18 67 31 67Z" Stroke="#CFFFFFFF" StrokeThickness="1.5">
+          <Path.Fill><LinearGradientBrush StartPoint=".2,0" EndPoint=".6,1">
+            <GradientStop Color="#D5C3B5FF" Offset="0"/><GradientStop Color="#EE9777FB" Offset=".5"/><GradientStop Color="#FF6940E6" Offset="1"/>
+          </LinearGradientBrush></Path.Fill>
+        </Path>
+        <Path Fill="#F4FFFFFF" Data="M66 83 Q68 99 84 101 Q68 103 66 119 Q64 103 48 101 Q64 99 66 83 M87 104 Q88 112 96 113 Q88 114 87 122 Q86 114 78 113 Q86 112 87 104"/>
+        <Path Data="M181 135 L204 158" Stroke="#4721AF" StrokeThickness="14" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+        <Ellipse Width="68" Height="68" Canvas.Left="123" Canvas.Top="77" Fill="#994E2CB7" Stroke="#FFDFD9FF" StrokeThickness="8"/>
+        <Ellipse Width="66" Height="66" Canvas.Left="124" Canvas.Top="77" Stroke="White" StrokeThickness="2">
+          <Ellipse.Fill><LinearGradientBrush StartPoint="0,0" EndPoint=".7,1"><GradientStop Color="#DDFFFFFF" Offset="0"/><GradientStop Color="#40BCACFF" Offset="1"/></LinearGradientBrush></Ellipse.Fill>
+        </Ellipse>
+        <Path Stroke="White" StrokeThickness="4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M137 108 Q139 95 152 92"/>
+        <Path Fill="#A187FF" Data="M193 11 Q195 24 208 26 Q195 28 193 41 Q191 28 178 26 Q191 24 193 11 M17 35 Q18 42 25 43 Q18 44 17 51 Q16 44 9 43 Q16 42 17 35"/>
+      </Canvas>
+    </Viewbox>
+  </ControlTemplate>
 </ResourceDictionary>

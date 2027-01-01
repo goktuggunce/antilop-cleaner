@@ -132,6 +132,7 @@ public sealed class MainViewModel : Observable
 
     public Stage Stage { get => _stage; private set { _stage = value; Changed(nameof(Stage)); AllChanged(); } }
 
+    public bool IsTurkish { get => !Language.English; set { if (value) SetLanguage(false); } }
     public bool IsEnglish { get => Language.English; set => SetLanguage(value); }
     void SetLanguage(bool english)
     {
@@ -146,6 +147,7 @@ public sealed class MainViewModel : Observable
     public bool CanClean => Stage == Stage.Results && Selected.Any();
     public Visibility StartVisible => Show(Stage is Stage.Start or Stage.SpaceStart);
     public Visibility SpaceVisible => Show(Stage == Stage.Space);
+    public string PageTitle => Texts.Get(IsHistoryTab ? "HistoryTab" : IsSpaceTab ? "SpaceTab" : "CleanTab");
     public string StartTitle => Texts.Get(IsSpaceTab ? "SpaceTitle" : "StartTitle");
     public string StartText => Texts.Get(IsSpaceTab ? "SpaceText" : "StartText");
     public Visibility ListVisible => Show(Stage is Stage.Results or Stage.Confirm or Stage.AskClose);
@@ -164,7 +166,7 @@ public sealed class MainViewModel : Observable
     string Drive => _drive.Letter;
     public string NothingText => S($"{Drive} sürücüsünde silinecek dosya bulunamadı.", $"No files to delete on drive {Drive}.");
     public string FreeLine => S($"{Sizes.Text(_free)} boş", $"{Sizes.Text(_free)} free");
-    public string TotalText => S($"Toplam {Sizes.Text(_total)}, {Sizes.Text(_total - _free)} dolu", $"{Sizes.Text(_total - _free)} of {Sizes.Text(_total)} used");
+    public string TotalText => S($"{Sizes.Text(_total - _free)} / {Sizes.Text(_total)} dolu", $"{Sizes.Text(_total - _free)} of {Sizes.Text(_total)} used");
     long Gain => Stage is Stage.Results or Stage.Confirm or Stage.AskClose ? Math.Min(Sum(true), _total - _free) : 0;
     public string GainText => S($"Silince {Sizes.Text(_free + Gain)} boş olacak", $"{Sizes.Text(_free + Gain)} free after deleting");
     public Visibility GainVisible => Show(Gain > 0);

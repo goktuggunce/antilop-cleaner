@@ -1,12 +1,14 @@
 # Antilop Cleaner
 
+[Windows x64 için son sürümü indir](https://github.com/goktuggunce/antilop-cleaner/releases/latest)
+
 Windows için küçük bir temizlik uygulaması. Oyun oynayan ve yazılım geliştirenlerin diskinde biriken, silinebilecek dosyaları bulur. Türkçe ve İngilizce.
 
 - **Temizlik:** Geçici dosyaları, tarayıcı, oyun ve paket önbelleklerini, eski kurulumları ve Geri Dönüşüm Kutusu'nu listeler. Neyin silineceğini sen seçersin.
 - **Yer kaplayanlar:** Klasörleri büyükten küçüğe sıralar, içine girilir. Buradan hiçbir şey silinmez.
 - **Geçmiş:** Ne zaman, neyin silindiğini gösterir.
 
-Exe yaklaşık 260 KB'tır ve kurulum gerektirmez. Windows 10 ve 11'de hazır gelen .NET Framework 4.8'i kullanır. Yönetici izni istemez, internete bağlanmaz.
+Kurulum sihirbazı uygulamayı yalnızca geçerli kullanıcı için kurar. Son adımda masaüstü kısayolu oluşturmayı ve uygulamayı açmayı seçebilirsin. Sol alttaki Ayarlar bölümünden dili ve temayı değiştirebilir, onay vererek uygulamayı kaldırabilirsin. Kaldırma işlemi yerel ayarları ve temizlik geçmişini de siler. Taşınabilir EXE ayrıca çalıştırılabilir. Windows 10 ve 11'de hazır gelen .NET Framework 4.8'i kullanır. Yönetici izni istemez, internete bağlanmaz.
 
 ## Derleme
 
@@ -17,6 +19,16 @@ dotnet build src/AntilopCleaner.App -c Release -p:DebugType=none -o dist
 ```
 
 Çalışması için yalnızca `dist/AntilopCleaner.exe` yeterlidir. Dağıtırken adı `Antilop Cleaner.exe` yapılır. Sürüm numarası `src/AntilopCleaner.App/AntilopCleaner.App.csproj` içindedir.
+
+## Kurulum paketi
+
+Yukarıdaki Release derlemesinden sonra Inno Setup 6 ile çalıştır:
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" installer/Antilop.iss
+```
+
+Çıktı `dist/Antilop Cleaner Setup.exe` dosyasıdır. Sessiz kurulumda masaüstü kısayolu varsayılan olarak oluşturulur. İstemiyorsan `/DESKTOP=0` parametresini ekle. Kurulum paketi Windows Ayarları’na kaldırma kaydı ekler.
 
 ## Testler
 
@@ -53,11 +65,15 @@ Uygulama insanların dosyalarını siliyor. Bu kuralların çoğunu testler dene
 
 ## Bilinen sınırlar
 
-- Exe imzasız olduğu için Windows ilk açılışta uyarabilir.
+- v1.9.0 kurulum paketi Antilop Games adına oluşturulan kişisel sertifikayla imzalandı. Diğer bilgisayarlarda Windows güvenlik uyarısı çıkabilir.
 - Windows 10'da ve sabit diskten (HDD) açılan bir sistemde denenmedi.
 - "Yer kaplayanlar" yönetici izni isteyen klasörleri ölçemez, bunları ayrıca gösterir. Windows klasöründe bazı dosyalar iki kez sayılır.
 
 ## Sırada olabilecekler
 
-- Sürüm numarasını uygulamada göstermek ve yeni sürümü haber vermek
-- Dijital imza
+- Yeni sürüm çıktığında haber vermek
+- Genel güven zincirine sahip bir kod imzalama sertifikasına geçmek
+
+## Kişisel imzalı sürüm
+
+Windows SDK, Inno Setup 6 ve geçerli kullanıcıya ait Antilop Games kod imzalama sertifikası gerekir. PowerShell’de proje kökünden `./installer/Sign-Release.ps1 -Thumbprint SERTIFIKA_PARMAK_IZI` çalıştırılır. Betik uygulamayı derler, uygulamayı ve kurulum paketini SHA-256 ile imzalar, DigiCert zaman damgası ekler ve imzaları doğrular. Özel anahtar Windows sertifika deposunda kalır. Kişisel sertifika diğer bilgisayarlarda kendiliğinden güvenilir değildir.
